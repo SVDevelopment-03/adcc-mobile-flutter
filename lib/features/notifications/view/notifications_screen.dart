@@ -154,26 +154,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                   if (item.imageUrl != null &&
                       item.imageUrl!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: CachedNetworkImage(
-                        imageUrl: item.imageUrl!,
-                        width: double.infinity,
-                        height: 160,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
-                          color: const Color(0xFFF3F4F6),
-                          height: 160,
-                          child:
-                              const Center(child: CircularProgressIndicator()),
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          color: const Color(0xFFF3F4F6),
-                          height: 160,
-                          child: const Center(child: Icon(Icons.broken_image)),
-                        ),
-                      ),
+                    const SizedBox(height: 16),
+                    _NotificationImage(
+                      imageUrl: item.imageUrl!.trim(),
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.45,
                     ),
                   ],
                   const SizedBox(height: 16),
@@ -520,6 +504,136 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Notification image shown whole (never cropped): full width at its own
+/// aspect ratio, capped at [maxHeight]. Tap opens a full-screen zoomable view.
+class _NotificationImage extends StatelessWidget {
+  const _NotificationImage({required this.imageUrl, required this.maxHeight});
+
+  final String imageUrl;
+  final double maxHeight;
+
+  void _openFullScreen(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (context, _, __) => _FullScreenImage(imageUrl: imageUrl),
+        transitionsBuilder: (context, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _openFullScreen(context),
+      child: Container(
+        width: double.infinity,
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF7F7F8),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFEDEDF0)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Hero(
+              tag: imageUrl,
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
+                width: double.infinity,
+                // contain = the whole image is visible, nothing is cut off
+                fit: BoxFit.contain,
+                placeholder: (context, url) => const SizedBox(
+                  height: 200,
+                  child: Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+                errorWidget: (context, url, error) => const SizedBox(
+                  height: 160,
+                  child: Center(
+                    child: Icon(Icons.broken_image_outlined,
+                        color: Color(0xFF9CA3AF)),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 10,
+              bottom: 10,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Icon(Icons.zoom_out_map_rounded,
+                    size: 16, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen viewer with pinch-to-zoom; tap the close button or swipe back.
+class _FullScreenImage extends StatelessWidget {
+  const _FullScreenImage({required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 4,
+              child: Center(
+                child: Hero(
+                  tag: imageUrl,
+                  child: CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    fit: BoxFit.contain,
+                    errorWidget: (context, url, error) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: Colors.white54,
+                        size: 48),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.15),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
