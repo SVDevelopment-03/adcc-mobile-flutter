@@ -3589,4 +3589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get internalEventRegistrationClosed => 'Registration closed';
+
+  @override
+  String get eventFull => 'Event full';
 }

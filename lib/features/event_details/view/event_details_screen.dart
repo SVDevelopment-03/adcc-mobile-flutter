@@ -164,6 +164,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
 
   /// Sponsor/third-party registration page set on the event in the dashboard,
   /// or null when the event is registered in-app.
+  /// Join is blocked when the event is full, unless the rider is already
+  /// registered or registration happens on the organiser's own site.
+  bool get _joinBlockedByCapacity =>
+      !isRegistered &&
+      _event?.isFull == true &&
+      _externalRegistrationUri == null;
+
   Uri? get _externalRegistrationUri {
     final link = (_event?.registrationLink ?? '').trim();
     if (link.isEmpty) return null;
@@ -448,12 +455,17 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final closed = !isRegistered && _event?.isRegistrationClosed == true;
+    final registrationClosed =
+        !isRegistered && _event?.isRegistrationClosed == true;
+    final full = !isRegistered && !registrationClosed && _event?.isFull == true;
+    final closed = registrationClosed || full;
     final label = isRegistered
         ? l.registeredLabel
-        : closed
+        : registrationClosed
             ? l.internalEventRegistrationClosed
-            : l.joinEvent;
+            : full
+                ? l.eventFull
+                : l.joinEvent;
 
     return Column(
       children: [
@@ -880,7 +892,9 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                         ),
                                       )
                                     : ElevatedButton(
-                                        onPressed: () async {
+                                        onPressed: _joinBlockedByCapacity
+                                            ? null
+                                            : () async {
                                           if (isRegistered) {
                                             await Navigator.push(
                                               context,
@@ -921,6 +935,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                         },
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: _primaryBlue,
+                                          disabledBackgroundColor: Colors.grey,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
@@ -936,9 +951,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                                   ? AppLocalizations.of(
                                                           context)!
                                                       .viewPastResult
-                                                  : AppLocalizations.of(
-                                                          context)!
-                                                      .joinEvent,
+                                                  : _joinBlockedByCapacity
+                                                      ? AppLocalizations.of(
+                                                              context)!
+                                                          .eventFull
+                                                      : AppLocalizations.of(
+                                                              context)!
+                                                          .joinEvent,
                                               style: const TextStyle(
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w600,

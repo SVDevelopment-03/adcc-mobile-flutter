@@ -1315,5 +1315,6 @@
     "internalEventInvalidEmail": "Please enter a valid email address.",
     "internalEventInvalidMobile": "Please enter a valid mobile number for the selected country code.",
     "internalEventLocationsRequired": "Select at least one race location.",
-    "internalEventRegistrationClosed": "Registration closed"
+    "internalEventRegistrationClosed": "Registration closed",
+    "eventFull": "Event full"
 }

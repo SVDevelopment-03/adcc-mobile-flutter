@@ -3568,4 +3568,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get internalEventRegistrationClosed => 'التسجيل مغلق';
+
+  @override
+  String get eventFull => 'مكتمل العدد';
 }

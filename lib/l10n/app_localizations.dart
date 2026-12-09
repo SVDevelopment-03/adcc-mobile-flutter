@@ -6830,6 +6830,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Registration closed'**
   String get internalEventRegistrationClosed;
+
+  /// No description provided for @eventFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Event full'**
+  String get eventFull;
 }
 
 class _AppLocalizationsDelegate

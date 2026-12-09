@@ -264,6 +264,14 @@ class Event {
 
   /// Same rule as the website and the backend's lead endpoint: closed by status,
   /// or once the event's date has passed (it stays open through the whole day).
+  /// Every place is taken: marked Full, or Max Participants reached
+  /// (0 / null means unlimited).
+  bool get isFull {
+    if (status == 'Full') return true;
+    final max = maxParticipants ?? 0;
+    return max > 0 && (currentParticipants ?? 0) >= max;
+  }
+
   bool get isRegistrationClosed {
     if (kRegistrationClosedStatuses.contains(status)) return true;
     final date = DateTime.tryParse(eventDate ?? '');
