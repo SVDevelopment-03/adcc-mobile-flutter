@@ -1,7 +1,9 @@
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:adcc/core/services/api_client.dart';
+import 'package:adcc/core/services/api_exception.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 import 'package:adcc/features/challenges/models/challenge_model.dart';
+import 'package:dio/dio.dart';
 
 class ChallengesRepository {
   final ApiClient _apiClient;
@@ -83,7 +85,7 @@ class ChallengesRepository {
     }
   }
 
-  Future<bool> joinChallenge(String id) async {
+  Future<ChallengeJoinResult> joinChallenge(String id) async {
     try {
       final response = await _apiClient.post<dynamic>(
         ApiEndpoints.joinChallenge(id),
@@ -94,9 +96,23 @@ class ChallengesRepository {
         const ['challenge', 'item', 'data'],
       );
 
-      return map != null;
-    } catch (_) {
-      return false;
+      return ChallengeJoinResult(success: map != null);
+    } catch (error) {
+      int? statusCode;
+      dynamic data;
+      if (error is DioException) {
+        statusCode = error.response?.statusCode;
+        data = error.response?.data;
+      } else if (error is ApiException) {
+        statusCode = error.statusCode;
+        data = error.data;
+      }
+      final message = data is Map ? ResponseParser.asString(data['message']) : '';
+      return ChallengeJoinResult(
+        success: false,
+        statusCode: statusCode,
+        serverMessage: message.isEmpty ? null : message,
+      );
     }
   }
 
@@ -158,4 +174,19 @@ class ChallengesRepository {
       return false;
     }
   }
+}
+
+class ChallengeJoinResult {
+  final bool success;
+  final int? statusCode;
+  final String? serverMessage;
+
+  const ChallengeJoinResult({
+    required this.success,
+    this.statusCode,
+    this.serverMessage,
+  });
+
+  /// The backend answers 400 when the challenge is closed/ended/not active.
+  bool get notOpenForJoining => statusCode == 400;
 }

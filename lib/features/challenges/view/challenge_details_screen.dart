@@ -73,6 +73,7 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
             ),
           ),
           'isJoined': isJoined,
+          'canJoin': challenge.isOpenForJoining,
           'isCompleted': false,
         };
         _isLoading = false;
@@ -175,8 +176,12 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
               _PrimaryActionButton(
                 text: data['isJoined'] == true
                     ? l10n.challenge_joined
-                    : l10n.challenge_join_now,
-                onPressed: (data['isJoined'] == true || _isJoining)
+                    : (data['canJoin'] == true
+                        ? l10n.challenge_join_now
+                        : l10n.challenge_closed),
+                onPressed: (data['isJoined'] == true ||
+                        data['canJoin'] != true ||
+                        _isJoining)
                     ? null
                     : () => _joinChallenge(data),
               ),
@@ -204,15 +209,23 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
 
     setState(() => _isJoining = true);
 
-    final success = await _repository.joinChallenge(widget.challengeId);
+    final result = await _repository.joinChallenge(widget.challengeId);
 
     if (!mounted) return;
-    setState(() => _isJoining = false);
+    setState(() {
+      _isJoining = false;
+      // Server says it's closed (status changed since the screen loaded):
+      // switch the button to "Challenge Closed".
+      if (result.notOpenForJoining) data['canJoin'] = false;
+    });
 
-    if (!success) {
+    if (!result.success) {
       final l10n = AppLocalizations.of(context)!;
+      final message = result.notOpenForJoining
+          ? l10n.challenge_not_open
+          : (result.serverMessage ?? l10n.challenge_join_failed);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.challenge_join_failed)),
+        SnackBar(content: Text(message)),
       );
       return;
     }

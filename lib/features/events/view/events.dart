@@ -101,7 +101,14 @@ class _EventsTabState extends State<EventsTab> {
   /// True while the event has not happened yet and is not finished/closed.
   bool _isUpcoming(Event event) {
     final status = (event.status ?? '').toLowerCase().trim();
-    if (const {'completed', 'complete', 'cancelled', 'canceled', 'archived'}
+    if (const {
+      'completed',
+      'complete',
+      'cancelled',
+      'canceled',
+      'postponed',
+      'archived'
+    }
         .contains(status)) {
       return false;
     }
@@ -379,15 +386,20 @@ class _EventsTabState extends State<EventsTab> {
                           event.createdBy?['groupName']?.toString(),
                       eventId: event.id,
                       width: 358,
-                      onShare: () {
-                        ShareHelper.share(
+                      onShare: () => ShareHelper.shareEvent(
                           context,
-                          ShareHelper.event(event.title, event.id,
-                              AppLocalizations.of(context)!),
-                          subject:
-                              AppLocalizations.of(context)!.share_event_subject,
-                        );
-                      },
+                          EventShareInfo(
+                            id: event.id,
+                            slug: event.slug,
+                            title: event.title,
+                            date: event.eventDate,
+                            startTime: event.eventTime,
+                            endTime: event.endTime,
+                            imageUrl: event.mainImage ??
+                                ((event.galleryImages?.isNotEmpty ?? false)
+                                    ? event.galleryImages!.first
+                                    : null),
+                          )),
                       onOpen: () {
                         if (event.id.isNotEmpty) {
                           Navigator.push(

@@ -9,6 +9,9 @@ class HomeEventModel {
   final String date;
   final String distance;
   final String type;
+  final String? slug;
+  final String? eventTime;
+  final String? endTime;
 
   const HomeEventModel({
     required this.id,
@@ -17,6 +20,9 @@ class HomeEventModel {
     required this.date,
     required this.distance,
     required this.type,
+    this.slug,
+    this.eventTime,
+    this.endTime,
   });
 
   factory HomeEventModel.fromJson(Map<String, dynamic> json) {
@@ -40,6 +46,9 @@ class HomeEventModel {
       distance: distanceText,
       type: ResponseParser.asString(json['category'] ?? json['type'],
           fallback: ApiResponse.localized((l) => l.categorySocial, 'Social')),
+      slug: json['slug']?.toString(),
+      eventTime: json['eventTime']?.toString(),
+      endTime: json['endTime']?.toString(),
     );
   }
 }

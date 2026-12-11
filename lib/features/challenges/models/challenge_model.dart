@@ -39,6 +39,7 @@ class ChallengeModel {
   final int participants;
   final int points;
   final bool isJoined;
+  final DateTime? endDate;
   final List<String> rules;
   final List<ChallengePerformerModel> topPerformers;
 
@@ -56,9 +57,21 @@ class ChallengeModel {
     required this.participants,
     required this.points,
     required this.isJoined,
+    this.endDate,
     required this.rules,
     required this.topPerformers,
   });
+
+  /// Mirrors the backend join rule: only Active/Upcoming challenges whose end
+  /// date hasn't passed can be joined.
+  bool get isOpenForJoining {
+    if (status != 'active' && status != 'upcoming') return false;
+    final end = endDate;
+    if (end == null) return true;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return !end.toLocal().isBefore(today);
+  }
 
   factory ChallengeModel.fromJson(Map<String, dynamic> json) {
     final rulesRaw = json['rules'];
@@ -95,6 +108,9 @@ class ChallengeModel {
       points: ResponseParser.asInt(json['points'] ?? json['rewardPoints']),
       isJoined: ResponseParser.asBool(
         json['isJoined'] ?? json['joined'] ?? json['memberStatus'],
+      ),
+      endDate: DateTime.tryParse(
+        ResponseParser.asString(json['endDate'] ?? json['endsAt']),
       ),
       rules: rulesRaw is List
           ? rulesRaw.map((e) => e.toString()).toList()

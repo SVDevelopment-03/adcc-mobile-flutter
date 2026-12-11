@@ -193,16 +193,6 @@ class _UpcomingeventState extends State<Upcomingevent> {
     return l.event_badge_community_ride;
   }
 
-  String _participantsText(Event event) {
-    final l = AppLocalizations.of(context)!;
-    final participants = event.currentParticipants ?? 0;
-    final maxParticipants = event.maxParticipants;
-    if (maxParticipants == null) {
-      return '$participants ${l.riders_suffix}';
-    }
-    return '$participants/$maxParticipants ${l.riders_suffix}';
-  }
-
   void _openEvent(Event event) {
     if (event.id.isEmpty) {
       return;
@@ -365,7 +355,6 @@ class _UpcomingeventState extends State<Upcomingevent> {
                                           : (event.city?.trim().isNotEmpty == true
                                               ? event.city!.trim()
                                               : AppLocalizations.of(context)!.defaultCity),
-                                  ridersText: _participantsText(event),
                                   onTap: () => _openEvent(event),
                                 );
                               },
@@ -470,7 +459,6 @@ class _UpcomingEventCard extends StatelessWidget {
   final String dateText;
   final String timeText;
   final String locationText;
-  final String ridersText;
   final VoidCallback onTap;
 
   const _UpcomingEventCard({
@@ -480,7 +468,6 @@ class _UpcomingEventCard extends StatelessWidget {
     required this.dateText,
     required this.timeText,
     required this.locationText,
-    required this.ridersText,
     required this.onTap,
   });
 
@@ -701,18 +688,6 @@ class _UpcomingEventCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        ridersText,
-                        style: const TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF575757),
-                        ),
-                      ),
                     ),
                   ],
                 ),

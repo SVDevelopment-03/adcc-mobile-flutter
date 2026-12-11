@@ -6,6 +6,7 @@ import 'package:adcc/features/auth/Services/auth_services.dart';
 import 'package:adcc/features/profile/repositories/profile_repository.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/shared/widgets/app_phone_number_field.dart';
+import 'package:adcc/shared/widgets/otp_input_field.dart';
 import 'package:flutter/material.dart';
 
 class ChangePhoneScreen extends StatefulWidget {
@@ -19,9 +20,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
   final _newPhoneController = TextEditingController();
   final _oldOtpController = TextEditingController();
   final _newOtpController = TextEditingController();
-  final List<FocusNode> _otpFocusNodes = List.generate(6, (_) => FocusNode());
-  final List<TextEditingController> _otpControllers =
-      List.generate(6, (_) => TextEditingController());
+  final TextEditingController _otpController = TextEditingController();
 
   bool _sendingOld = false;
   bool _sendingNew = false;
@@ -35,12 +34,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     _newPhoneController.dispose();
     _oldOtpController.dispose();
     _newOtpController.dispose();
-    for (var node in _otpFocusNodes) {
-      node.dispose();
-    }
-    for (var controller in _otpControllers) {
-      controller.dispose();
-    }
+    _otpController.dispose();
     super.dispose();
   }
 
@@ -96,7 +90,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     });
   }
 
-  String _getOtpValue() => _otpControllers.map((c) => c.text).join();
+  String _getOtpValue() => _otpController.text;
 
   Future<void> _confirm() async {
     if (_newPhoneController.text.trim().isEmpty) return;
@@ -116,15 +110,6 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     } finally {
       setState(() => _confirming = false);
     }
-  }
-
-  void _handleOtpInput(int index, String value) {
-    if (value.length == 1 && index < 5) {
-      _otpFocusNodes[index + 1].requestFocus();
-    } else if (value.isEmpty && index > 0) {
-      _otpFocusNodes[index - 1].requestFocus();
-    }
-    setState(() {});
   }
 
   @override
@@ -310,49 +295,20 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     const SizedBox(height: 16),
 
                     // OTP Input Boxes
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(
-                        6,
-                        (index) => SizedBox(
-                          width: 50,
-                          height: 56,
-                          child: TextField(
-                            controller: _otpControllers[index],
-                            focusNode: _otpFocusNodes[index],
-                            onChanged: (value) => _handleOtpInput(index, value),
-                            keyboardType: TextInputType.number,
-                            maxLength: 1,
-                            textAlign: TextAlign.center,
-                            decoration: InputDecoration(
-                              counterText: '',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: _otpFocusNodes[index].hasFocus
-                                      ? const Color(0xFF455B6B)
-                                      : const Color(0xFFDDDDDD),
-                                  width: 2,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                    color: Color(0xFF455B6B), width: 2),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                    color: Color(0xFFDDDDDD), width: 2),
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                            ),
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ),
+                    OtpInputField(
+                      controller: _otpController,
+                      boxWidth: 50,
+                      boxHeight: 56,
+                      borderRadius: 12,
+                      borderWidth: 2,
+                      borderColor: const Color(0xFFDDDDDD),
+                      activeBorderColor: const Color(0xFF455B6B),
+                      fillColor: Colors.white,
+                      textStyle: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black),
+                      onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 12),
 

@@ -40,6 +40,8 @@ class RouteEventsSection extends StatelessWidget {
         return AppLocalizations.of(context)!.completed;
       case 'cancelled':
         return AppLocalizations.of(context)!.cancelled;
+      case 'postponed':
+        return AppLocalizations.of(context)!.postponed;
       default:
         return status;
     }
@@ -55,6 +57,8 @@ class RouteEventsSection extends StatelessWidget {
         return Colors.grey;
       case 'cancelled':
         return Colors.red;
+      case 'postponed':
+        return const Color(0xFF7C3AED);
       default:
         return const Color(0xFF328700);
     }

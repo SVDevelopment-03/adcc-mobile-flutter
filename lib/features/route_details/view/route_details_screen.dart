@@ -306,11 +306,15 @@ class _RouteDetailsScreenState extends State<RouteDetailsScreen> {
     return RouteEventsSection(
       events: _trackEvents,
       onShareTap: (event) {
-        ShareHelper.share(
+        ShareHelper.shareEvent(
           context,
-          ShareHelper.event(
-              event.title, event.id, AppLocalizations.of(context)!),
-          subject: AppLocalizations.of(context)!.share_event_subject,
+          EventShareInfo(
+            id: event.id,
+            title: event.title,
+            date: event.eventDate.toIso8601String(),
+            startTime: event.eventTime,
+            imageUrl: event.mainImage.isNotEmpty ? event.mainImage : event.eventImage,
+          ),
         );
       },
       onTapEvent: (event) {

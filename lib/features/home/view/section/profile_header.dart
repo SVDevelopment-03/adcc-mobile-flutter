@@ -8,6 +8,7 @@ import 'package:adcc/features/languageOption/view/languageSelectionScreen.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/core/services/lookup_service.dart';
 import 'package:adcc/core/constants/api_endpoints.dart';
+import 'package:adcc/shared/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
 
 // import '../../../../main.dart'; // removed unused import
@@ -50,10 +51,12 @@ class _ProfileHeaderState extends State<ProfileHeader>
     super.dispose();
   }
 
-  void _navigateToProfile() {
-    Navigator.of(context).push(
+  Future<void> _navigateToProfile() async {
+    await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ProfileScreen(showBackButton: true)),
     );
+    // Pick up a new profile photo / city edited from the profile screen.
+    if (mounted) _loadLocation();
   }
 
   void _startPeriodicRefresh() {
@@ -114,20 +117,28 @@ class _ProfileHeaderState extends State<ProfileHeader>
   }
 
   Widget _buildAvatar() {
-    final name = widget.name.trim();
-    final isGuest =
-        name.isEmpty || name == AppLocalizations.of(context)!.welcome_guest;
-    // Always use the static profile GIF asset to avoid network/static URL issues
+    const fallback = Image(
+      image: AssetImage('assets/icons/profile-img.gif'),
+      width: 45,
+      height: 45,
+      fit: BoxFit.cover,
+    );
+    final imageUrl = _profileImageUrl?.trim() ?? '';
+
     return GestureDetector(
       onTap: _navigateToProfile,
       behavior: HitTestBehavior.opaque,
       child: ClipOval(
-        child: Image.asset(
-          'assets/icons/profile-img.gif',
-          width: 45,
-          height: 45,
-          fit: BoxFit.cover,
-        ),
+        child: imageUrl.isEmpty
+            ? fallback
+            : AdaptiveImage(
+                key: ValueKey(imageUrl),
+                imagePath: imageUrl,
+                width: 45,
+                height: 45,
+                fit: BoxFit.cover,
+                errorWidget: fallback,
+              ),
       ),
     );
   }

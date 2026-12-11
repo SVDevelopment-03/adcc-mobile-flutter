@@ -540,6 +540,19 @@ class _FeedDetailScreenState extends State<FeedDetailScreen> {
     });
   }
 
+  Future<void> _editPost(FeedPostModel post) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CreateFeedPostScreen(existingPost: post),
+      ),
+    );
+    if (saved == true && mounted) {
+      // The edited post is back in moderation and no longer publicly
+      // visible, so return to the feed (which refreshes on pop).
+      Navigator.of(context).pop(true);
+    }
+  }
+
   @override
   void dispose() {
     _commentController.dispose();
@@ -713,17 +726,9 @@ class _FeedDetailScreenState extends State<FeedDetailScreen> {
                           ),
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {},
-                          icon: const Icon(
-                            Icons.share_outlined,
-                            size: 23,
-                            color: Color(0xFF555555),
-                          ),
-                        ),
-                        if (post.isAuthor == true)
+                        if (post.isAuthor == true && !widget.isGuest)
                           TextButton.icon(
-                            onPressed: () {},
+                            onPressed: () => _editPost(post),
                             style: TextButton.styleFrom(
                               foregroundColor: const Color(0xFFC35178),
                               padding: EdgeInsets.zero,
@@ -1003,7 +1008,10 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 }
 
 class CreateFeedPostScreen extends StatefulWidget {
-  const CreateFeedPostScreen({super.key});
+  /// When set, the screen edits this post instead of creating a new one.
+  final FeedPostModel? existingPost;
+
+  const CreateFeedPostScreen({super.key, this.existingPost});
 
   @override
   State<CreateFeedPostScreen> createState() => _CreateFeedPostScreenState();
@@ -1038,34 +1046,61 @@ class _CreateFeedPostScreenState extends State<CreateFeedPostScreen> {
     if (picked != null) setState(() => _image = File(picked.path));
   }
 
+  bool get _isEditing => widget.existingPost != null;
+
   Future<void> _submit() async {
     final desc = _descController.text.trim();
     if (desc.isEmpty) return;
     setState(() => _submitting = true);
-    final ok = await _repository.createPost(
-      description: desc,
-      image: _image,
-      eventId: _selectedEventId,
-      eventTitle: _selectedEvent,
-      trackId: _selectedTrackId,
-      trackTitle: _selectedTrack,
-      location: _selectedLocationName,
-    );
+    final existing = widget.existingPost;
+    final ok = existing != null
+        ? await _repository.updatePost(
+            id: existing.id,
+            description: desc,
+            image: _image,
+            eventId: _selectedEventId,
+            eventTitle: _selectedEvent,
+            trackId: _selectedTrackId,
+            trackTitle: _selectedTrack,
+            location: _selectedLocationName,
+          )
+        : await _repository.createPost(
+            description: desc,
+            image: _image,
+            eventId: _selectedEventId,
+            eventTitle: _selectedEvent,
+            trackId: _selectedTrackId,
+            trackTitle: _selectedTrack,
+            location: _selectedLocationName,
+          );
     if (!mounted) return;
     setState(() => _submitting = false);
+    final l10n = AppLocalizations.of(context)!;
     if (ok) {
+      // Edited posts are re-reviewed, same as new ones.
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content:
-                Text(AppLocalizations.of(context)!.postSubmittedForApproval)),
+        SnackBar(content: Text(l10n.postSubmittedForApproval)),
       );
       Navigator.pop(context, true);
+    } else if (_isEditing) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.postUpdateFailed)),
+      );
     }
   }
 
   @override
   void initState() {
     super.initState();
+    final existing = widget.existingPost;
+    if (existing != null) {
+      _descController.text = existing.description;
+      _selectedEventId = existing.eventId;
+      _selectedEvent = existing.eventTitle;
+      _selectedTrackId = existing.trackId;
+      _selectedTrack = existing.trackTitle;
+      _selectedLocationName = existing.location;
+    }
     _loadTagData();
   }
 
@@ -1342,7 +1377,9 @@ class _CreateFeedPostScreenState extends State<CreateFeedPostScreen> {
           ),
           Expanded(
             child: Text(
-              AppLocalizations.of(context)!.create_post,
+              _isEditing
+                  ? AppLocalizations.of(context)!.edit
+                  : AppLocalizations.of(context)!.create_post,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Outfit',
@@ -1379,7 +1416,18 @@ class _CreateFeedPostScreenState extends State<CreateFeedPostScreen> {
                   fit: BoxFit.cover,
                 ),
               )
-            : Column(
+            : (widget.existingPost?.image.isNotEmpty ?? false)
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: AdaptiveImage(
+                      imagePath: widget.existingPost!.image,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorWidget: const _ImageFallback(),
+                    ),
+                  )
+                : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
@@ -1609,7 +1657,9 @@ class _CreateFeedPostScreenState extends State<CreateFeedPostScreen> {
                 ),
               )
             : Text(
-                AppLocalizations.of(context)!.post,
+                _isEditing
+                    ? AppLocalizations.of(context)!.save_changes
+                    : AppLocalizations.of(context)!.post,
                 style: const TextStyle(
                   fontFamily: 'Outfit',
                   fontSize: 16,

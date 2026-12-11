@@ -276,15 +276,20 @@ class _EventsByCategoryViewAllState extends State<EventsByCategoryViewAll> {
                       badgeTextColor: const Color(0xFFFFF4E3),
                       shareBackgroundColor: const Color(0xFF1B1A6E),
                       shareIconColor: Colors.white,
-                      onShare: () {
-                        ShareHelper.share(
+                      onShare: () => ShareHelper.shareEvent(
                           context,
-                          ShareHelper.event(event.title, event.id,
-                              AppLocalizations.of(context)!),
-                          subject:
-                              AppLocalizations.of(context)!.share_event_subject,
-                        );
-                      },
+                          EventShareInfo(
+                            id: event.id,
+                            slug: event.slug,
+                            title: event.title,
+                            date: event.eventDate,
+                            startTime: event.eventTime,
+                            endTime: event.endTime,
+                            imageUrl: event.mainImage ??
+                                ((event.galleryImages?.isNotEmpty ?? false)
+                                    ? event.galleryImages!.first
+                                    : null),
+                          )),
                       onOpen: () => _openEvent(event),
                       onTap: () => _openEvent(event),
                     ),

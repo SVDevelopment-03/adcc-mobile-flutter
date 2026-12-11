@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:adcc/core/services/api_client.dart';
 import 'package:adcc/core/services/token_storage_service.dart';
+import 'package:adcc/core/utils/image_multipart.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 import 'package:adcc/features/feed_posts/models/feed_post_model.dart';
 import 'package:dio/dio.dart';
@@ -133,7 +134,7 @@ class FeedPostsRepository {
       if (image != null) {
         data = FormData.fromMap({
           ...payload,
-          'image': await MultipartFile.fromFile(image.path),
+          'image': await imageMultipartFromPath(image.path),
         });
         options = Options(contentType: 'multipart/form-data');
       }
@@ -180,7 +181,7 @@ class FeedPostsRepository {
       if (image != null) {
         data = FormData.fromMap({
           ...payload,
-          'image': await MultipartFile.fromFile(image.path),
+          'image': await imageMultipartFromPath(image.path),
         });
         options = Options(contentType: 'multipart/form-data');
       }

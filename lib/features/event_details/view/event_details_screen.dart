@@ -19,6 +19,7 @@ import 'package:adcc/features/profile/repositories/profile_repository.dart';
 import 'package:adcc/features/events/view/complete_event_result.dart';
 import 'package:adcc/features/events/view/cancel_registration.dart';
 import 'package:adcc/features/events/view/internal_event_registration_screen.dart';
+import 'package:adcc/core/utils/share_helper.dart';
 import 'package:adcc/features/events/view/join_event.dart';
 import 'package:adcc/core/services/token_storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -1027,6 +1028,46 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             ],
                           ),
               ),
+              if (_event != null) ...[
+                const SizedBox(height: 12),
+                // Share next to Join, like the website: image + title, date, time, link.
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: () => ShareHelper.shareEvent(
+                      context,
+                      EventShareInfo(
+                        id: _event!.id,
+                        slug: _event!.slug,
+                        title: _event!.title,
+                        date: _event!.eventDate,
+                        startTime: _event!.eventTime,
+                        endTime: _event!.endTime,
+                        imageUrl: _event!.mainImage ??
+                            ((_event!.galleryImages?.isNotEmpty ?? false)
+                                ? _event!.galleryImages!.first
+                                : null),
+                      ),
+                    ),
+                    icon: const Icon(Icons.share_outlined, size: 18),
+                    label: Text(
+                      AppLocalizations.of(context)!.share_event_button,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _primaryBlue,
+                      side: const BorderSide(color: _primaryBlue, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

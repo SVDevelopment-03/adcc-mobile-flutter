@@ -1142,6 +1142,18 @@ abstract class AppLocalizations {
   /// **'Failed to join challenge'**
   String get challenge_join_failed;
 
+  /// No description provided for @challenge_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge Closed'**
+  String get challenge_closed;
+
+  /// No description provided for @challenge_not_open.
+  ///
+  /// In en, this message translates to:
+  /// **'This challenge is closed and no longer open for joining.'**
+  String get challenge_not_open;
+
   /// No description provided for @challenge_complete_requirement.
   ///
   /// In en, this message translates to:
@@ -3338,6 +3350,12 @@ abstract class AppLocalizations {
   /// **'Post submitted for approval'**
   String get postSubmittedForApproval;
 
+  /// No description provided for @postUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update post. Please try again.'**
+  String get postUpdateFailed;
+
   /// No description provided for @noEventsAvailable.
   ///
   /// In en, this message translates to:
@@ -4899,6 +4917,30 @@ abstract class AppLocalizations {
   /// **'Check out this event on ADCC'**
   String get share_event_subject;
 
+  /// No description provided for @share_event_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Share event'**
+  String get share_event_button;
+
+  /// No description provided for @share_event_date_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Date:'**
+  String get share_event_date_label;
+
+  /// No description provided for @share_event_time_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Time:'**
+  String get share_event_time_label;
+
+  /// No description provided for @share_event_details_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Event details & registration:'**
+  String get share_event_details_link;
+
   /// No description provided for @failed_to_load_event_results.
   ///
   /// In en, this message translates to:
@@ -5420,6 +5462,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled'**
   String get cancelled;
+
+  /// No description provided for @postponed.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed'**
+  String get postponed;
 
   /// No description provided for @route_permission_message.
   ///

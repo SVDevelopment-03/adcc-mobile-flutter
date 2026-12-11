@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:adcc/core/services/api_client.dart';
+import 'package:adcc/core/utils/image_multipart.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -122,9 +123,8 @@ class ProfileService {
 
   Future<Response> uploadImageFile(File file,
       {String folder = 'members-profile'}) async {
-    final fileName = file.path.split('/').last;
     final form = FormData.fromMap({
-      'image': await MultipartFile.fromFile(file.path, filename: fileName),
+      'image': await imageMultipartFromPath(file.path),
       'folder': folder,
     });
 

@@ -65,13 +65,18 @@ class FeaturedEventsList extends StatelessWidget {
                 height: 309,
                 panelTop: 198,
                 onTap: () => onEventTap?.call(event.id),
-                onShare: () {
-                  ShareHelper.share(
-                    context,
-                    ShareHelper.event(event.title, event.id, l10n),
-                    subject: l10n.share_event_subject,
-                  );
-                },
+                onShare: () => ShareHelper.shareEvent(
+                  context,
+                  EventShareInfo(
+                    id: event.id,
+                    slug: event.slug,
+                    title: event.title,
+                    date: event.date,
+                    startTime: event.eventTime,
+                    endTime: event.endTime,
+                    imageUrl: event.image,
+                  ),
+                ),
               );
             },
           ),
