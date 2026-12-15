@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class RoutePhotosSection extends StatelessWidget {
   final List<String> photoPaths;
@@ -31,8 +32,7 @@ class RoutePhotosSection extends StatelessWidget {
           errorBuilder: (_, __, ___) => _fallbackContainer(height),
         );
       } else if (path.startsWith('http')) {
-        return Image.network(
-          path,
+        return Image(image: WholeImage.network(path),
           height: height,
           width: double.infinity,
           fit: BoxFit.cover,
@@ -79,7 +79,8 @@ class RoutePhotosSection extends StatelessWidget {
           Text(
             AppLocalizations.of(context)!.tracks_views_community_photos,
             style: const TextStyle(
-              fontSize: 19,
+              // Same as the event page section headings.
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textDark,
             ),

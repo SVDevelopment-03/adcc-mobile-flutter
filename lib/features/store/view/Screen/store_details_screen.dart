@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/store_item_model.dart';
 import '../../repositories/store_repository.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class StoreDetailsScreen extends StatefulWidget {
   final String productId;
@@ -469,8 +470,7 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
 
   Widget _productImage(String image) {
     if (image.startsWith('http')) {
-      return Image.network(
-        image,
+      return Image(image: WholeImage.network(image),
         width: double.infinity,
         height: 414,
         fit: BoxFit.cover,

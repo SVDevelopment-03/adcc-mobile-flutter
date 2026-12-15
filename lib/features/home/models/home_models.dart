@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/services/api_response.dart';
 import 'package:adcc/core/utils/currency_formatter.dart';
 import 'package:adcc/core/utils/response_parser.dart';
@@ -9,6 +10,12 @@ class HomeEventModel {
   final String date;
   final String distance;
   final String type;
+  final String? slug;
+  final String? eventTime;
+  final String? endTime;
+
+  /// Admin status: 'Open', 'Full', 'Postponed', ...
+  final String status;
 
   const HomeEventModel({
     required this.id,
@@ -17,7 +24,18 @@ class HomeEventModel {
     required this.date,
     required this.distance,
     required this.type,
+    this.slug,
+    this.eventTime,
+    this.endTime,
+    this.status = '',
   });
+
+  bool get isPostponed => status.trim().toLowerCase() == 'postponed';
+
+  bool get isCancelled {
+    final s = status.trim().toLowerCase();
+    return s == 'cancelled' || s == 'canceled';
+  }
 
   factory HomeEventModel.fromJson(Map<String, dynamic> json) {
     final rawDistance = json['distance'];
@@ -40,6 +58,10 @@ class HomeEventModel {
       distance: distanceText,
       type: ResponseParser.asString(json['category'] ?? json['type'],
           fallback: ApiResponse.localized((l) => l.categorySocial, 'Social')),
+      slug: json['slug']?.toString(),
+      eventTime: json['eventTime']?.toString(),
+      endTime: json['endTime']?.toString(),
+      status: ResponseParser.asString(json['status']),
     );
   }
 }
@@ -210,7 +232,7 @@ class HomeTrackModel {
     final distanceText = rawDistance == null
         ? ApiResponse.localized((l) => l.not_available, 'N/A')
         : rawDistance is num
-            ? '${rawDistance.toString()} km'
+            ? AppUnits.withKm(rawDistance)
             : rawDistance.toString();
 
     return HomeTrackModel(

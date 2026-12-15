@@ -5,6 +5,7 @@ import 'package:adcc/core/utils/share_helper.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ChallengeAcceptedScreen extends StatefulWidget {
   const ChallengeAcceptedScreen({
@@ -215,8 +216,7 @@ class _CompletionFeedbackCard extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (challengeImageUrl != null && challengeImageUrl!.isNotEmpty)
-            Image.network(
-              challengeImageUrl!,
+            Image(image: WholeImage.network(challengeImageUrl!),
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Image.asset(
                 'assets/images/no-img.jpg',

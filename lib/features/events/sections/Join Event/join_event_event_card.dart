@@ -2,6 +2,8 @@ import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/features/events/Model/model_events.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
+import 'package:adcc/utils/date_utils.dart';
 
 class JoinEventEventCard extends StatelessWidget {
   final Event? event;
@@ -118,50 +120,22 @@ class JoinEventEventCard extends StatelessWidget {
     );
   }
 
+  /// Whole image, never cropped.
   Widget _buildImage() {
-    final imageUrl = event?.mainImage?.trim();
-
-    if (imageUrl != null && imageUrl.isNotEmpty) {
-      if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-        return Image.network(
-          imageUrl,
-          width: 100.905,
-          height: 87,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Image.asset(
-            'assets/images/no-img.jpg',
-            width: 100.905,
-            height: 87,
-            fit: BoxFit.cover,
-          ),
-        );
-      }
-
-      return Image.asset(
-        imageUrl,
-        width: 100.905,
-        height: 87,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Image.asset(
-          'assets/images/no-img.jpg',
-          width: 100.905,
-          height: 87,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
-
-    return Image.asset(
-      'assets/images/no-img.jpg',
+    return SizedBox(
       width: 100.905,
       height: 87,
-      fit: BoxFit.cover,
+      child: WholeImage.fromSource(
+        event?.mainImage,
+        fallback: Image.asset('assets/images/no-img.jpg', fit: BoxFit.cover),
+      ),
     );
   }
 
   String _whenText(BuildContext context) {
     final date = event?.formattedDate?.trim();
-    final time = event?.formattedTime?.trim() ?? event?.eventTime?.trim();
+    final time = formatTime12h(
+        event?.formattedTime?.trim() ?? event?.eventTime?.trim());
 
     if (date != null && date.isNotEmpty && time != null && time.isNotEmpty) {
       return '$date • $time';

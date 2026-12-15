@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/utils/responsive.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/features/routes/Models/event_model.dart';
@@ -5,6 +6,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:convert';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class RouteEventsSection extends StatelessWidget {
   final List<EventModel> events;
@@ -40,6 +42,8 @@ class RouteEventsSection extends StatelessWidget {
         return AppLocalizations.of(context)!.completed;
       case 'cancelled':
         return AppLocalizations.of(context)!.cancelled;
+      case 'postponed':
+        return AppLocalizations.of(context)!.postponed;
       default:
         return status;
     }
@@ -55,6 +59,8 @@ class RouteEventsSection extends StatelessWidget {
         return Colors.grey;
       case 'cancelled':
         return Colors.red;
+      case 'postponed':
+        return const Color(0xFF7C3AED);
       default:
         return const Color(0xFF328700);
     }
@@ -72,8 +78,8 @@ class RouteEventsSection extends StatelessWidget {
           Text(
             AppLocalizations.of(context)!.upcoming_events_on_track,
             style: const TextStyle(
-              fontFamily: "Outfit",
-              fontSize: 20,
+              // Same as the event page section headings.
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textDark,
             ),
@@ -103,7 +109,7 @@ class RouteEventsSection extends StatelessWidget {
                   frequency: _formatEventDate(event.eventDate, context),
                   location: event.displayAddress(
                       Localizations.localeOf(context).languageCode),
-                  distance: "${event.distance} km",
+                  distance: AppUnits.withKm(event.distance),
                   featured: isFeatured,
                   onShareTap: () {
                     onShareTap(event);
@@ -176,19 +182,28 @@ class _EventCard extends StatelessWidget {
                 Positioned(
                   top: 12,
                   right: 12,
+                  // Same green share button as the track title.
                   child: Material(
-                    // color: Colors.white.withValues(alpha: 0.22),
+                    color: const Color(0xFFE9FFF3),
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onShareTap,
-                      child: Center(
-                        child: Image.asset(
-                          "assets/icons/share.png",
-                          width: 25,
-                          height: 25,
-                          errorBuilder: (_, __, ___) => const Icon(Icons.share,
-                              color: Colors.white, size: 18),
+                      child: SizedBox(
+                        width: 35,
+                        height: 35,
+                        child: Center(
+                          child: Image.asset(
+                            "assets/icons/share_2.png",
+                            width: 18,
+                            height: 18,
+                            fit: BoxFit.contain,
+                            color: const Color(0xFF27B96A),
+                            errorBuilder: (_, __, ___) => const Icon(
+                                Icons.share,
+                                color: Color(0xFF27B96A),
+                                size: 18),
+                          ),
                         ),
                       ),
                     ),
@@ -262,30 +277,9 @@ class _EventCard extends StatelessWidget {
     );
   }
 
+  /// Whole image, never cropped (blurred copy fills the rest).
   Widget _buildImage() {
-    if (imageUrl.isEmpty) return _buildPlaceholder();
-
-    if (imageUrl.startsWith('data:image')) {
-      try {
-        final base64Data = imageUrl.contains('base64,')
-            ? imageUrl.split('base64,').last
-            : imageUrl;
-        final bytes = base64Decode(base64Data);
-        return Image.memory(bytes,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _buildPlaceholder());
-      } catch (e) {
-        return _buildPlaceholder();
-      }
-    }
-
-    if (imageUrl.startsWith('http')) {
-      return Image.network(imageUrl,
-          fit: BoxFit.cover, errorBuilder: (_, __, ___) => _buildPlaceholder());
-    }
-
-    return Image.asset(imageUrl,
-        fit: BoxFit.cover, errorBuilder: (_, __, ___) => _buildPlaceholder());
+    return WholeImage.fromSource(imageUrl, fallback: _buildPlaceholder());
   }
 
   Widget _buildPlaceholder() {

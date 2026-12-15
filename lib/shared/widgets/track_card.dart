@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/app_colors.dart';
 import 'dart:ui';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class TrackCard extends StatelessWidget {
   final String imagePath;
@@ -37,7 +38,17 @@ class TrackCard extends StatelessWidget {
     this.routeMapStyle = false,
   });
 
+  /// Whole image (never cropped) over a blurred fill.
   Widget _buildTrackImage() {
+    if (imagePath.startsWith("http") || imagePath.startsWith("data:image")) {
+      return WholeImage.fromSource(imagePath, fallback: _errorImage());
+    }
+    if (imagePath.startsWith("assets/")) {
+      return WholeImage(
+        image: AssetImage(imagePath),
+        errorBuilder: (_, __, ___) => _errorImage(),
+      );
+    }
     if (imagePath.startsWith("data:image")) {
       try {
         final base64Str = imagePath.split(",").last;
@@ -56,8 +67,7 @@ class TrackCard extends StatelessWidget {
     }
 
     if (imagePath.startsWith("http")) {
-      return Image.network(
-        imagePath,
+      return Image(image: WholeImage.network(imagePath),
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
@@ -70,6 +80,22 @@ class TrackCard extends StatelessWidget {
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
+      errorBuilder: (_, __, ___) => _errorImage(),
+    );
+  }
+
+  /// Whole image fitted inside its box, no blur (route map cards).
+  Widget _buildPlainImage() {
+    final provider = imagePath.startsWith('assets/')
+        ? AssetImage(imagePath) as ImageProvider
+        : WholeImage.providerFor(imagePath);
+    if (provider == null) return _errorImage();
+    return Image(
+      image: provider,
+      fit: BoxFit.contain,
+      width: double.infinity,
+      height: double.infinity,
+      gaplessPlayback: true,
       errorBuilder: (_, __, ___) => _errorImage(),
     );
   }
@@ -98,7 +124,7 @@ class TrackCard extends StatelessWidget {
         width: width,
         height: height,
         onTap: onTap,
-        imageBuilder: _buildTrackImage,
+        imageBuilder: _buildPlainImage,
       );
     }
 
@@ -294,6 +320,9 @@ class _SmallChip extends StatelessWidget {
 }
 
 class _RouteMapTrackCard extends StatelessWidget {
+  /// Most track maps are 2180x1416.
+  static const double imageAspect = 1.54;
+
   final String title;
   final String city;
   final String distance;
@@ -318,9 +347,10 @@ class _RouteMapTrackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Height follows the content: every card has the same image box (the
+    // shape of most track maps), so all cards line up.
     return SizedBox(
       width: width,
-      height: height,
       child: Material(
         // color: Colors.transparent,
         child: InkWell(
@@ -337,11 +367,11 @@ class _RouteMapTrackCard extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 275,
-                  width: double.infinity,
+                AspectRatio(
+                  aspectRatio: _RouteMapTrackCard.imageAspect,
                   child: Stack(
                     children: [
                       Positioned.fill(child: imageBuilder()),
@@ -419,6 +449,7 @@ class _RouteMapTrackCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 14),
                     ],
                   ),
                 ),

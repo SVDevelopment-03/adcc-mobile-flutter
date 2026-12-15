@@ -121,10 +121,10 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
 
   bool _isCompleted(Event event) {
     final status = (event.status ?? '').toLowerCase().trim();
+    // Cancelled/postponed stay listed until their day passes (as on the
+    // website); the card shows a Cancelled/Postponed chip.
     return status == 'completed' ||
         status == 'complete' ||
-        status == 'cancelled' ||
-        status == 'canceled' ||
         status == 'closed';
   }
 
@@ -206,7 +206,7 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
 
   String _participantsText(Event event) {
     final l = AppLocalizations.of(context)!;
-    final participants = event.currentParticipants ?? 0;
+    final participants = event.registeredCount;
     final maxParticipants = event.maxParticipants;
     if (maxParticipants == null) {
       return '$participants ${l.riders_suffix}';
@@ -323,6 +323,7 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 25),
                         child: SpecialRideCard(
+                          status: event.status,
                           imagePath: _getImagePath(event),
                           title: event.title,
                           date: event.formattedDate ??
@@ -364,15 +365,20 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
                           badgeTextColor: const Color(0xFFFFF4E3),
                           shareBackgroundColor: const Color(0xFF1B1A6E),
                           shareIconColor: Colors.white,
-                          onShare: () {
-                            ShareHelper.share(
+                          onShare: () => ShareHelper.shareEvent(
                               context,
-                              ShareHelper.event(event.title, event.id,
-                                  AppLocalizations.of(context)!),
-                              subject: AppLocalizations.of(context)!
-                                  .share_event_subject,
-                            );
-                          },
+                              EventShareInfo(
+                            id: event.id,
+                            slug: event.slug,
+                            title: event.title,
+                            date: event.eventDate,
+                            startTime: event.eventTime,
+                            endTime: event.endTime,
+                            imageUrl: event.mainImage ??
+                                ((event.galleryImages?.isNotEmpty ?? false)
+                                    ? event.galleryImages!.first
+                                    : null),
+                          )),
                           onOpen: () => _openEvent(event),
                           onTap: () => _openEvent(event),
                         ),

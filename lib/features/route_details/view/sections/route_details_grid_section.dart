@@ -44,9 +44,20 @@ class RouteDetailsGridSection extends StatelessWidget {
     }
   }
 
+  static const double _gap = 10;
+
   @override
   Widget build(BuildContext context) {
-    final entries = routeDetails.entries.toList();
+    final entries = routeDetails.entries
+        .where((e) => e.value.trim().isNotEmpty && e.value.trim() != '—')
+        .toList();
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    // Rows of three equal tiles; each row as tall as its tallest value.
+    final rows = <List<MapEntry<String, String>>>[];
+    for (var i = 0; i < entries.length; i += 3) {
+      rows.add(entries.sublist(i, i + 3 > entries.length ? entries.length : i + 3));
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -56,252 +67,68 @@ class RouteDetailsGridSection extends StatelessWidget {
           Text(
             AppLocalizations.of(context)!.trackDetails,
             style: const TextStyle(
-              fontFamily: "Outfit",
-              fontSize: 20,
+              // Same as the event page section headings.
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textDark,
             ),
           ),
-          const SizedBox(height: 16),
-
-          /// Responsive Layout
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final screenWidth = constraints.maxWidth;
-
-              /// Minimum width required to look perfect
-              const double minRequiredWidth = 340;
-
-              /// Small card height
-              const double smallCardHeight = 95;
-
-              /// Spacing
-              const double spacing = 12;
-
-              /// Tall card height (2 small cards + spacing)
-              const double tallCardHeight = (smallCardHeight * 2) + spacing;
-
-              Widget content = Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+          for (var r = 0; r < rows.length; r++) ...[
+            if (r > 0) const SizedBox(height: _gap),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  /// LEFT GRID
-                  SizedBox(
-                    width: screenWidth * 0.65,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _RouteDetailSmallCard(
-                                height: smallCardHeight,
-                                icon: _iconForLabel(
-                                  entries.isNotEmpty ? entries[0].key : 'distance',
-                                ),
-                                label: entries.isNotEmpty
-                                    ? _labelForKey(context, entries[0].key)
-                                    : AppLocalizations.of(context)!.distance,
-                                value: entries.isNotEmpty
-                                    ? entries[0].value
-                                    : '—',
-                              ),
-                            ),
-                            const SizedBox(width: spacing),
-                            Expanded(
-                              child: _RouteDetailSmallCard(
-                                height: smallCardHeight,
-                                icon: _iconForLabel(
-                                  entries.length > 1 ? entries[1].key : 'elevation',
-                                ),
-                                label: entries.length > 1
-                                    ? _labelForKey(context, entries[1].key)
-                                    : AppLocalizations.of(context)!.elevation,
-                                value: entries.length > 1
-                                    ? entries[1].value
-                                    : '—',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: spacing),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _RouteDetailSmallCard(
-                                height: smallCardHeight,
-                                icon: _iconForLabel(
-                                  entries.length > 2 ? entries[2].key : 'type',
-                                ),
-                                label: entries.length > 2
-                                    ? _labelForKey(context, entries[2].key)
-                                    : AppLocalizations.of(context)!.type_label,
-                                value: entries.length > 2
-                                    ? entries[2].value
-                                    : '—',
-                              ),
-                            ),
-                            const SizedBox(width: spacing),
-                            Expanded(
-                              child: _RouteDetailSmallCard(
-                                height: smallCardHeight,
-                                icon: _iconForLabel(
-                                  entries.length > 3 ? entries[3].key : 'avg_time',
-                                ),
-                                label: entries.length > 3
-                                    ? _labelForKey(context, entries[3].key)
-                                    : AppLocalizations.of(context)!.avg_time,
-                                value: entries.length > 3
-                                    ? entries[3].value
-                                    : '—',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                  for (var c = 0; c < 3; c++) ...[
+                    if (c > 0) const SizedBox(width: _gap),
+                    Expanded(
+                      child: c < rows[r].length
+                          ? _RouteDetailCard(
+                              icon: _iconForLabel(rows[r][c].key),
+                              label: _labelForKey(context, rows[r][c].key),
+                              value: rows[r][c].value,
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                  ),
-
-                  const SizedBox(width: spacing),
-
-                  /// RIGHT TALL CARD
-                  SizedBox(
-                    width: screenWidth * 0.30,
-                    child: _RouteDetailTallCard(
-                      height: tallCardHeight,
-                      icon: _iconForLabel(
-                        entries.length > 4 ? entries[4].key : 'pace',
-                      ),
-                      label: entries.length > 4 ? _labelForKey(context, entries[4].key) : AppLocalizations.of(context)!.pace,
-                      value: entries.length > 4
-                          ? entries[4].value
-                          : '—',
-                    ),
-                  ),
+                  ],
                 ],
-              );
-
-              /// If screen too small → horizontal scroll
-              if (screenWidth < minRequiredWidth) {
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: minRequiredWidth,
-                    child: content,
-                  ),
-                );
-              }
-
-              return content;
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RouteDetailSmallCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final double height;
-
-  const _RouteDetailSmallCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.height,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      padding: const EdgeInsets.fromLTRB(18, 20, 4, 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// ICON + LABEL
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: RouteDetailsGridSection.iconColor,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: "Outfit",
-                    fontSize: 10,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textDark,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 6),
-
-          Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: Text(
-              value,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: "Outfit",
-                fontSize: 12.7012,
-                fontWeight: FontWeight.w500,
-                color: Color(0XFF1A1C20),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _RouteDetailTallCard extends StatelessWidget {
+class _RouteDetailCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final double height;
 
-  const _RouteDetailTallCard({
+  const _RouteDetailCard({
     required this.icon,
     required this.label,
     required this.value,
-    required this.height,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: height,
-      padding: const EdgeInsets.fromLTRB(14, 20, 8, 12),
+      padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
-              Icon(
-                icon,
-                size: 18,
-                color: RouteDetailsGridSection.iconColor,
-              ),
-              const SizedBox(width: 8),
+              Icon(icon, size: 18, color: RouteDetailsGridSection.iconColor),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   label,
@@ -309,9 +136,9 @@ class _RouteDetailTallCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: "Outfit",
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w400,
-                    color: AppColors.textDark,
+                    color: Color(0xFF6A7282),
                   ),
                 ),
               ),
@@ -320,12 +147,13 @@ class _RouteDetailTallCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value,
-            maxLines: 4,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontFamily: "Outfit",
-              fontSize: 12.7012,
-              fontWeight: FontWeight.w500,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
               color: Color(0XFF1A1C20),
             ),
           ),

@@ -8,6 +8,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
+import 'package:adcc/utils/date_utils.dart';
 
 class RegistrationSuccessScreen extends StatelessWidget {
   final Event event;
@@ -68,7 +70,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
       if (event.formattedDate != null)
         '${AppLocalizations.of(context)!.dateLabel}: ${event.formattedDate}',
       if (event.eventTime != null)
-        '${AppLocalizations.of(context)!.timeLabel}: ${event.eventTime}',
+        '${AppLocalizations.of(context)!.timeLabel}: ${formatTime12h(event.eventTime)}',
       if (event.address != null)
         '${AppLocalizations.of(context)!.locationLabel}: ${event.address}',
     ].join('\n');
@@ -98,7 +100,7 @@ class RegistrationSuccessScreen extends StatelessWidget {
     }
 
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
-      return NetworkImage(raw);
+      return WholeImage.network(raw);
     }
 
     try {
@@ -324,11 +326,10 @@ class _EventSummaryCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image(
-                  image: imageProvider,
+                child: SizedBox(
                   height: 87,
                   width: 95,
-                  fit: BoxFit.cover,
+                  child: WholeImage(image: imageProvider),
                 ),
               ),
               const SizedBox(width: 12),

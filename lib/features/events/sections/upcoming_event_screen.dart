@@ -8,6 +8,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class Upcomingevent extends StatefulWidget {
   final List<Event> events;
@@ -193,16 +194,6 @@ class _UpcomingeventState extends State<Upcomingevent> {
     return l.event_badge_community_ride;
   }
 
-  String _participantsText(Event event) {
-    final l = AppLocalizations.of(context)!;
-    final participants = event.currentParticipants ?? 0;
-    final maxParticipants = event.maxParticipants;
-    if (maxParticipants == null) {
-      return '$participants ${l.riders_suffix}';
-    }
-    return '$participants/$maxParticipants ${l.riders_suffix}';
-  }
-
   void _openEvent(Event event) {
     if (event.id.isEmpty) {
       return;
@@ -344,7 +335,8 @@ class _UpcomingeventState extends State<Upcomingevent> {
                           )
                         else
                           SizedBox(
-                            height: 380,
+                            height: _UpcomingEventCard.heightFor(
+                                _UpcomingEventCard.widthFor(context, filteredEvents.length)),
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               physics: const BouncingScrollPhysics(),
@@ -354,6 +346,8 @@ class _UpcomingeventState extends State<Upcomingevent> {
                               itemBuilder: (context, index) {
                                 final event = filteredEvents[index];
                                 return _UpcomingEventCard(
+                                  width: _UpcomingEventCard.widthFor(
+                                      context, filteredEvents.length),
                                   event: event,
                                   imagePath: _imagePath(event),
                                   badgeText: _badgeLabel(event),
@@ -365,7 +359,6 @@ class _UpcomingeventState extends State<Upcomingevent> {
                                           : (event.city?.trim().isNotEmpty == true
                                               ? event.city!.trim()
                                               : AppLocalizations.of(context)!.defaultCity),
-                                  ridersText: _participantsText(event),
                                   onTap: () => _openEvent(event),
                                 );
                               },
@@ -470,51 +463,38 @@ class _UpcomingEventCard extends StatelessWidget {
   final String dateText;
   final String timeText;
   final String locationText;
-  final String ridersText;
   final VoidCallback onTap;
 
+  final double width;
+
+  /// Full width for a single event; otherwise leave a peek of the next card.
+  static double widthFor(BuildContext context, int count) {
+    final screen = MediaQuery.sizeOf(context).width;
+    return count <= 1 ? screen - 32 : (screen - 32) * 0.86;
+  }
+
+  static double _imageHeight(double width) => (width - 16) * 0.6;
+
+  /// Card height: image + info rows + button, so nothing is squeezed.
+  static double heightFor(double width) => 8 + _imageHeight(width) + 10 + 122 + 12;
+
   const _UpcomingEventCard({
+    required this.width,
     required this.event,
     required this.imagePath,
     required this.badgeText,
     required this.dateText,
     required this.timeText,
     required this.locationText,
-    required this.ridersText,
     required this.onTap,
   });
 
   bool get _isNetworkImage =>
       imagePath.startsWith('http://') || imagePath.startsWith('https://');
 
+  /// Whole image, never cropped (blurred copy fills the rest).
   Widget _buildImage() {
-    if (_isNetworkImage) {
-      return Image.network(
-        imagePath,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (_, __, ___) => _imageFallback(),
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) {
-            return child;
-          }
-          return Container(
-            color: const Color(0xFFEAEAEA),
-            alignment: Alignment.center,
-            child: const CircularProgressIndicator(strokeWidth: 2),
-          );
-        },
-      );
-    }
-
-    return Image.asset(
-      imagePath,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (_, __, ___) => _imageFallback(),
-    );
+    return WholeImage.fromSource(imagePath, fallback: _imageFallback());
   }
 
   Widget _imageFallback() {
@@ -558,7 +538,8 @@ class _UpcomingEventCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 275,
+        width: width,
+        height: heightFor(width),
         decoration: BoxDecoration(
           color: const Color(0xFFF4E3C8),
           borderRadius: BorderRadius.circular(22),
@@ -570,12 +551,12 @@ class _UpcomingEventCard extends StatelessWidget {
             ),
           ],
         ),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              flex: 7,
+            SizedBox(
+              height: _imageHeight(width),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: Stack(
@@ -598,8 +579,8 @@ class _UpcomingEventCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Positioned(
-                      left: 14,
+                    PositionedDirectional(
+                      start: 14,
                       top: 14,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -661,9 +642,8 @@ class _UpcomingEventCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Expanded(
-              flex: 4,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Column(
@@ -701,18 +681,6 @@ class _UpcomingEventCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        ridersText,
-                        style: const TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF575757),
-                        ),
-                      ),
                     ),
                   ],
                 ),

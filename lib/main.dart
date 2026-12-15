@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'dart:async';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -28,6 +29,8 @@ bool _isSystemContextMenuConnectionAssertion(FlutterErrorDetails details) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Room for the decoded images of a scrolled list (default is 100 MB).
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 300 << 20;
 
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -296,6 +299,8 @@ class _MyAppState extends State<MyApp> {
       builder: (context, child) {
         // Make the current localization available to context-free layers
         // (e.g. ApiClient / ApiException / ApiResponse network messages).
+        AppUnits.isArabic =
+            Localizations.localeOf(context).languageCode == 'ar';
         ApiException.l10n = AppLocalizations.of(context);
         ApiResponse.l10n = AppLocalizations.of(context);
         return child ?? const SizedBox.shrink();

@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -77,7 +78,7 @@ class ChallengeProgressSection extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  "$progress / $target $unit",
+                  "$progress / $target ${AppUnits.localize(unit)}",
                   textAlign: TextAlign.right,
                   style: const TextStyle(
                     fontFamily: "Outfit",
@@ -110,7 +111,7 @@ class ChallengeProgressSection extends StatelessWidget {
 
             /// REMAINING TEXT
             Text(
-              "$percentage% to go • $remaining $unit remaining",
+              "$percentage% to go • $remaining ${AppUnits.localize(unit)} remaining",
               style: const TextStyle(
                 fontFamily: "Outfit",
                 fontSize: 13.09,

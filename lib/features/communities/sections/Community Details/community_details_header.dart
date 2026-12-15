@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CommunityDetailsHeader extends StatelessWidget {
   final String? base64Image;
@@ -34,8 +35,7 @@ class CommunityDetailsHeader extends StatelessWidget {
           errorBuilder: (_, __, ___) => _fallback(),
         );
       } else {
-        return Image.network(
-          base64Image!,
+        return Image(image: WholeImage.network(base64Image!),
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,

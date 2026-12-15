@@ -9,6 +9,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:adcc/utils/date_utils.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class FeaturedEventsList extends StatelessWidget {
   final List<HomeEventModel> events;
@@ -65,13 +66,18 @@ class FeaturedEventsList extends StatelessWidget {
                 height: 309,
                 panelTop: 198,
                 onTap: () => onEventTap?.call(event.id),
-                onShare: () {
-                  ShareHelper.share(
-                    context,
-                    ShareHelper.event(event.title, event.id, l10n),
-                    subject: l10n.share_event_subject,
-                  );
-                },
+                onShare: () => ShareHelper.shareEvent(
+                  context,
+                  EventShareInfo(
+                    id: event.id,
+                    slug: event.slug,
+                    title: event.title,
+                    date: event.date,
+                    startTime: event.eventTime,
+                    endTime: event.endTime,
+                    imageUrl: event.image,
+                  ),
+                ),
               );
             },
           ),
@@ -148,25 +154,15 @@ class FeaturedEventCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: image.startsWith('http')
-                  ? Image.network(
-                      image,
-                      height: height,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/images/no-img.jpg',
-                        height: height,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Image.asset(
-                      image,
-                      height: height,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+              child: SizedBox(
+                height: height,
+                width: double.infinity,
+                child: WholeImage.fromSource(
+                  image,
+                  fallback: Image.asset('assets/images/no-img.jpg',
+                      fit: BoxFit.cover),
+                ),
+              ),
             ),
             // Positioned(
             //   top: 16,

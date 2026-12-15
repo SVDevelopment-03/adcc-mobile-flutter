@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +63,7 @@ class PerformanceInsightsCard extends StatelessWidget {
               ),
               _InsightBox(
                 title: AppLocalizations.of(context)!.averageEventDistance,
-                value: averageDistance,
+                value: AppUnits.localize(averageDistance),
               ),
               _InsightBox(
                 title: AppLocalizations.of(context)!.bestCategory,

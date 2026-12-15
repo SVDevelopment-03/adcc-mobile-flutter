@@ -6,6 +6,7 @@ import 'package:adcc/features/auth/Services/auth_services.dart';
 import 'package:adcc/features/profile/repositories/profile_repository.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/shared/widgets/app_phone_number_field.dart';
+import 'package:adcc/shared/widgets/otp_input_field.dart';
 import 'package:flutter/material.dart';
 
 class ChangePhoneScreen extends StatefulWidget {
@@ -19,9 +20,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
   final _newPhoneController = TextEditingController();
   final _oldOtpController = TextEditingController();
   final _newOtpController = TextEditingController();
-  final List<FocusNode> _otpFocusNodes = List.generate(6, (_) => FocusNode());
-  final List<TextEditingController> _otpControllers =
-      List.generate(6, (_) => TextEditingController());
+  final TextEditingController _otpController = TextEditingController();
 
   bool _sendingOld = false;
   bool _sendingNew = false;
@@ -35,12 +34,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     _newPhoneController.dispose();
     _oldOtpController.dispose();
     _newOtpController.dispose();
-    for (var node in _otpFocusNodes) {
-      node.dispose();
-    }
-    for (var controller in _otpControllers) {
-      controller.dispose();
-    }
+    _otpController.dispose();
     super.dispose();
   }
 
@@ -80,7 +74,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
       _startResendCountdown();
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to send OTP')));
+          SnackBar(content: Text(_t('Failed to send OTP', 'تعذّر إرسال رمز التحقق'))));
     } finally {
       setState(() => isOld ? _sendingOld = false : _sendingNew = false);
     }
@@ -96,7 +90,11 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     });
   }
 
-  String _getOtpValue() => _otpControllers.map((c) => c.text).join();
+  String _getOtpValue() => _otpController.text;
+
+  /// English or Arabic text, following the app language.
+  String _t(String en, String ar) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
 
   Future<void> _confirm() async {
     if (_newPhoneController.text.trim().isEmpty) return;
@@ -108,23 +106,16 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     try {
       final resp = await UserApi.confirmPhoneChange(newPhone, oldCode, newCode);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Phone updated')));
+          .showSnackBar(SnackBar(
+              content: Text(_t('Phone updated', 'تم تحديث رقم الهاتف'))));
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to update phone')));
+          SnackBar(
+              content: Text(_t('Failed to update phone', 'تعذّر تحديث رقم الهاتف'))));
     } finally {
       setState(() => _confirming = false);
     }
-  }
-
-  void _handleOtpInput(int index, String value) {
-    if (value.length == 1 && index < 5) {
-      _otpFocusNodes[index + 1].requestFocus();
-    } else if (value.isEmpty && index > 0) {
-      _otpFocusNodes[index - 1].requestFocus();
-    }
-    setState(() {});
   }
 
   @override
@@ -135,8 +126,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Change Phone Number',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(_t('Change Phone Number', 'تغيير رقم الهاتف'),
+            style: const TextStyle(fontWeight: FontWeight.w600)),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.white,
@@ -183,18 +174,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
               const SizedBox(height: 32),
 
               // Header Text
-              const Text(
-                'Verify youre new phone number',
-                style: TextStyle(
+              Text(
+                _t('Verify your new phone number', 'تحقق من رقم هاتفك الجديد'),
+                style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: Colors.black),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Enter the OTP sent to your new phone number',
-                style: TextStyle(
+              Text(
+                _t('Enter the OTP sent to your new phone number',
+                    'أدخل رمز التحقق المرسل إلى رقم هاتفك الجديد'),
+                style: const TextStyle(
                     fontSize: 14, color: Color(0xFF666666)),
                 textAlign: TextAlign.center,
               ),
@@ -214,9 +206,9 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'New Phone Number',
-                          style: TextStyle(
+                        Text(
+                          _t('New Phone Number', 'رقم الهاتف الجديد'),
+                          style: const TextStyle(
                               fontSize: 12, color: Color(0xFF999999)),
                         ),
                         const SizedBox(height: 6),
@@ -235,7 +227,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     ElevatedButton.icon(
                       onPressed: () => setState(() => _isEditingPhone = true),
                       icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit'),
+                      label: Text(_t('Edit', 'تعديل')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF455B6B),
                         foregroundColor: Colors.white,
@@ -254,8 +246,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('New Phone Number',
-                        style: TextStyle(
+                    Text(_t('New Phone Number', 'رقم الهاتف الجديد'),
+                        style: const TextStyle(
                             fontSize: 14, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     AppPhoneNumberField(
@@ -291,8 +283,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                                     valueColor:
                                         AlwaysStoppedAnimation(Colors.white)),
                               )
-                            : const Text('Send OTP',
-                                style: TextStyle(
+                            : Text(_t('Send OTP', 'إرسال رمز التحقق'),
+                                style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
@@ -302,65 +294,37 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Enter OTP',
-                        style: TextStyle(
+                    Text(_t('Enter OTP', 'أدخل رمز التحقق'),
+                        style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: Colors.black)),
                     const SizedBox(height: 16),
 
                     // OTP Input Boxes
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(
-                        6,
-                        (index) => SizedBox(
-                          width: 50,
-                          height: 56,
-                          child: TextField(
-                            controller: _otpControllers[index],
-                            focusNode: _otpFocusNodes[index],
-                            onChanged: (value) => _handleOtpInput(index, value),
-                            keyboardType: TextInputType.number,
-                            maxLength: 1,
-                            textAlign: TextAlign.center,
-                            decoration: InputDecoration(
-                              counterText: '',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: _otpFocusNodes[index].hasFocus
-                                      ? const Color(0xFF455B6B)
-                                      : const Color(0xFFDDDDDD),
-                                  width: 2,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                    color: Color(0xFF455B6B), width: 2),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
-                                    color: Color(0xFFDDDDDD), width: 2),
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                            ),
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ),
+                    OtpInputField(
+                      controller: _otpController,
+                      boxWidth: 50,
+                      boxHeight: 56,
+                      borderRadius: 12,
+                      borderWidth: 2,
+                      borderColor: const Color(0xFFDDDDDD),
+                      activeBorderColor: const Color(0xFF455B6B),
+                      fillColor: Colors.white,
+                      textStyle: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black),
+                      onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 12),
 
                     // Resend Timer
                     Text(
                       _resendCountdown > 0
-                          ? 'Resend the OTP in $_resendCountdown sec'
-                          : 'Resend OTP',
+                          ? _t('Resend the OTP in $_resendCountdown sec',
+                              'إعادة إرسال الرمز خلال $_resendCountdown ثانية')
+                          : _t('Resend OTP', 'إعادة إرسال الرمز'),
                       style: TextStyle(
                         fontSize: 13,
                         color: _resendCountdown > 0
@@ -397,8 +361,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                                     valueColor:
                                         AlwaysStoppedAnimation(Colors.white)),
                               )
-                            : const Text('Verify & Continue',
-                                style: TextStyle(
+                            : Text(_t('Verify & Continue', 'تحقق ومتابعة'),
+                                style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),

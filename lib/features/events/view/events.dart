@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 
 import '../sections/event_by_category.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class EventsTab extends StatefulWidget {
   const EventsTab({super.key});
@@ -101,7 +102,13 @@ class _EventsTabState extends State<EventsTab> {
   /// True while the event has not happened yet and is not finished/closed.
   bool _isUpcoming(Event event) {
     final status = (event.status ?? '').toLowerCase().trim();
-    if (const {'completed', 'complete', 'cancelled', 'canceled', 'archived'}
+    // Cancelled/postponed stay listed until their day passes (as on the
+    // website); the card shows a Cancelled/Postponed chip.
+    if (const {
+      'completed',
+      'complete',
+      'archived'
+    }
         .contains(status)) {
       return false;
     }
@@ -237,7 +244,7 @@ class _EventsTabState extends State<EventsTab> {
     return 'assets/images/ride_events.png';
   }
 
-  String _formatParticipants(Event event) => '${event.currentParticipants ?? 0}'
+  String _formatParticipants(Event event) => '${event.registeredCount}'
       '${event.maxParticipants != null ? '/${event.maxParticipants}' : ''}'
       ' ${AppLocalizations.of(context)!.riders_suffix}';
 
@@ -345,6 +352,7 @@ class _EventsTabState extends State<EventsTab> {
                   itemBuilder: (context, i) {
                     final event = eventsToShow[i];
                     return SpecialRideCard(
+                          status: event.status,
                       imagePath: _getImagePath(event),
                       title: event.title,
                       date: event.formattedDate ??
@@ -379,15 +387,20 @@ class _EventsTabState extends State<EventsTab> {
                           event.createdBy?['groupName']?.toString(),
                       eventId: event.id,
                       width: 358,
-                      onShare: () {
-                        ShareHelper.share(
+                      onShare: () => ShareHelper.shareEvent(
                           context,
-                          ShareHelper.event(event.title, event.id,
-                              AppLocalizations.of(context)!),
-                          subject:
-                              AppLocalizations.of(context)!.share_event_subject,
-                        );
-                      },
+                          EventShareInfo(
+                            id: event.id,
+                            slug: event.slug,
+                            title: event.title,
+                            date: event.eventDate,
+                            startTime: event.eventTime,
+                            endTime: event.endTime,
+                            imageUrl: event.mainImage ??
+                                ((event.galleryImages?.isNotEmpty ?? false)
+                                    ? event.galleryImages!.first
+                                    : null),
+                          )),
                       onOpen: () {
                         if (event.id.isNotEmpty) {
                           Navigator.push(
@@ -404,9 +417,9 @@ class _EventsTabState extends State<EventsTab> {
                 ),
               ),
 
+        // ── Purpose Based Events (hidden when there are none) ──────────
+        if (purposeEvents.isNotEmpty) ...[
         const SizedBox(height: 34),
-
-        // ── Purpose Based Events ────────────────────────────────────────
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: SectionHeader(
@@ -453,6 +466,7 @@ class _EventsTabState extends State<EventsTab> {
             },
           ),
         ),
+        ],
 
         const SizedBox(height: 94),
       ],
@@ -764,8 +778,7 @@ class _CategoryGrid extends StatelessWidget {
                     child: SizedBox(
                       width: 80,
                       height: 75,
-                      child: Image.network(
-                        imageUrl,
+                      child: Image(image: WholeImage.network(imageUrl),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
                           width: 80,

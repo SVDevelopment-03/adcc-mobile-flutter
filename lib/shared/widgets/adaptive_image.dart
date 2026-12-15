@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:adcc/core/services/api_client.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 /// A widget that can display images from assets, network URLs, or base64 data URIs
 class AdaptiveImage extends StatelessWidget {
@@ -106,8 +107,8 @@ class AdaptiveImage extends StatelessWidget {
 
   Widget _buildNetworkImage() {
     final resolvedUrl = _resolveNetworkUrl(imagePath);
-    return Image.network(
-      resolvedUrl,
+    return Image(
+      image: WholeImage.network(resolvedUrl),
       width: width,
       height: height,
       fit: fit,

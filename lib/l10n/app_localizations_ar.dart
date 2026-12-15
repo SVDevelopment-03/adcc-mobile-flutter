@@ -556,6 +556,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get challenge_join_failed => 'فشل الانضمام إلى التحدي';
 
   @override
+  String get challenge_closed => 'التحدي مغلق';
+
+  @override
+  String get challenge_not_open => 'هذا التحدي مغلق ولم يعد متاحًا للانضمام.';
+
+  @override
   String get challenge_complete_requirement =>
       'يمكنك تحديد التحدي مكتمل فقط بعد الوصول إلى التقدم المطلوب.';
 
@@ -1711,6 +1717,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get postSubmittedForApproval => 'تم إرسال المنشور للموافقة';
 
   @override
+  String get postUpdateFailed => 'تعذر تحديث المنشور. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get noEventsAvailable => 'لا توجد فعاليات متاحة';
 
   @override
@@ -2510,6 +2519,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get share_event_subject => 'اطّلع على هذه الفعالية على ADCC';
 
   @override
+  String get share_event_button => 'مشاركة الفعالية';
+
+  @override
+  String get share_event_date_label => 'التاريخ:';
+
+  @override
+  String get share_event_time_label => 'الوقت:';
+
+  @override
+  String get share_event_details_link => 'تفاصيل الفعالية والتسجيل:';
+
+  @override
   String get failed_to_load_event_results => 'فشل تحميل نتائج الفعالية';
 
   @override
@@ -2784,6 +2805,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancelled => 'ملغى';
+
+  @override
+  String get postponed => 'مؤجل';
 
   @override
   String get route_permission_message =>

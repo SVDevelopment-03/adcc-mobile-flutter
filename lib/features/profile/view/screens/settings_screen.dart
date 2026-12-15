@@ -46,7 +46,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsetsDirectional.only(start: 12),
           child: GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Container(

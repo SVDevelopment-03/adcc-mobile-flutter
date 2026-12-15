@@ -100,7 +100,8 @@ class RequiredGearSection extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 0, 2, 30),
+      // Bottom gap = the event page's section gap.
+      padding: const EdgeInsets.fromLTRB(2, 0, 2, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

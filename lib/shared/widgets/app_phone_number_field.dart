@@ -28,20 +28,8 @@ class _AppPhoneNumberFieldState extends State<AppPhoneNumberField> {
   @override
   void initState() {
     super.initState();
-    _selectedCountry = widget.initialCountry ?? Country.parse('AE');
-  }
-
-  void _openCountryPicker() {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      onSelect: (Country country) {
-        setState(() {
-          _selectedCountry = country;
-        });
-        widget.onCountryChanged?.call(country);
-      },
-    );
+    // OTP login only works for UAE numbers, so the country is fixed.
+    _selectedCountry = Country.parse('AE');
   }
 
   @override
@@ -67,9 +55,8 @@ class _AppPhoneNumberFieldState extends State<AppPhoneNumberField> {
               child: Row(
                 children: [
                   /// Country picker
-                  InkWell(
-                    onTap: _openCountryPicker,
-                    child: Row(
+                  // Country is fixed to UAE (no picker).
+                  Row(
                       children: [
                         Text(
                           _selectedCountry.flagEmoji,
@@ -84,10 +71,8 @@ class _AppPhoneNumberFieldState extends State<AppPhoneNumberField> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const Icon(Icons.keyboard_arrow_down),
                       ],
                     ),
-                  ),
 
                   const SizedBox(width: 12),
 

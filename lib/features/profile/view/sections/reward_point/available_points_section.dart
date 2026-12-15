@@ -131,7 +131,11 @@ class _AvailablePointsSectionState extends State<AvailablePointsSection> {
                   ),
                 ),
                 Text(
-                  _loading ? '...' : '$_toGold pts to go',
+                  _loading
+                      ? '...'
+                      : Localizations.localeOf(context).languageCode == 'ar'
+                          ? 'متبقي $_toGold نقطة'
+                          : '$_toGold pts to go',
                   textAlign: TextAlign.right,
                   style: const TextStyle(
                     fontFamily: 'Outfit',

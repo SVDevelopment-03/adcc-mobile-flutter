@@ -239,6 +239,7 @@ import 'package:adcc/features/profile/repositories/profile_repository.dart';
 import 'package:adcc/features/profile/models/profile_history_models.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class AchievementsSection extends StatefulWidget {
   const AchievementsSection({super.key});
@@ -480,8 +481,7 @@ class _AchievementCard extends StatelessWidget {
     }
 
     if (imagePath.startsWith('http') || imagePath.startsWith('https')) {
-      return Image.network(
-        imagePath,
+      return Image(image: WholeImage.network(imagePath),
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => _fallbackIcon(),
       );

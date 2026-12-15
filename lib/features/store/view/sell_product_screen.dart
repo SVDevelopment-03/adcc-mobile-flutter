@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/image_multipart.dart';
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:dio/dio.dart' show MultipartFile;
@@ -672,7 +673,11 @@ class _SellProductScreenState extends State<SellProductScreen> {
       try {
         final file = File(x.path);
         final name = p.basename(file.path);
-        final mf = await MultipartFile.fromFile(file.path, filename: name);
+        final mf = await MultipartFile.fromFile(
+          file.path,
+          filename: name,
+          contentType: imageMediaTypeForName(name),
+        );
         photos.add(mf);
       } catch (_) {
         // ignore file errors

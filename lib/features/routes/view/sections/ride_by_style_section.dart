@@ -37,11 +37,12 @@ class RideByStyleSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
+          titleFontSize: 16, // same as event page headings
           title: AppLocalizations.of(context)!.rideByStyle,
           onViewAll: () {},
           showViewAll: false,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         AsymmetricGrid(
           items: styles,
           bigCardHeight: 280,

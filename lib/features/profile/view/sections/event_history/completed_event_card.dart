@@ -2,6 +2,7 @@ import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CompletedEventCard extends StatelessWidget {
   final String title;
@@ -43,25 +44,15 @@ class CompletedEventCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(10.45),
-                child: image.startsWith('http')
-                    ? Image.network(
-                        image,
-                        width: 358,
-                        height: 179,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Image.asset(
-                          'assets/images/no-img.jpg',
-                          width: 358,
-                          height: 179,
-                          fit: BoxFit.cover,
-                        ),
-                      )
-                    : Image.asset(
-                        image,
-                        width: 358,
-                        height: 179,
-                        fit: BoxFit.cover,
-                      ),
+                child: SizedBox(
+                  width: 358,
+                  height: 179,
+                  child: WholeImage.fromSource(
+                    image,
+                    fallback: Image.asset('assets/images/no-img.jpg',
+                        fit: BoxFit.cover),
+                  ),
+                ),
               ),
 
               /// STATUS BADGE

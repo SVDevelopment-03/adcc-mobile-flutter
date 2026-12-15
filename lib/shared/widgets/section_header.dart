@@ -6,12 +6,14 @@ class SectionHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onViewAll;
   final bool showViewAll;
+  final double titleFontSize;
 
   const SectionHeader({
     super.key,
     required this.title,
     this.onViewAll,
     this.showViewAll = true,
+    this.titleFontSize = 20,
   });
 
   @override
@@ -20,13 +22,15 @@ class SectionHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 33),
+        // Large headings keep their old minimum height; the smaller
+        // (event-page style) headings sit tight on their content.
+        SizedBox(height: titleFontSize >= 20 ? 33 : 0),
         Expanded(
             child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
               fontFamily: 'Outfit',
-              fontSize: 20,
+              fontSize: titleFontSize,
               fontWeight: FontWeight.w600,
               height: 1,
               letterSpacing: 0,

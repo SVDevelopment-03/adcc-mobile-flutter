@@ -560,6 +560,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challenge_join_failed => 'Failed to join challenge';
 
   @override
+  String get challenge_closed => 'Challenge Closed';
+
+  @override
+  String get challenge_not_open =>
+      'This challenge is closed and no longer open for joining.';
+
+  @override
   String get challenge_complete_requirement =>
       'You can only mark the challenge complete after you reach the target progress.';
 
@@ -1717,6 +1724,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postSubmittedForApproval => 'Post submitted for approval';
 
   @override
+  String get postUpdateFailed => 'Unable to update post. Please try again.';
+
+  @override
   String get noEventsAvailable => 'No events available';
 
   @override
@@ -2521,6 +2531,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share_event_subject => 'Check out this event on ADCC';
 
   @override
+  String get share_event_button => 'Share event';
+
+  @override
+  String get share_event_date_label => 'Date:';
+
+  @override
+  String get share_event_time_label => 'Time:';
+
+  @override
+  String get share_event_details_link => 'Event details & registration:';
+
+  @override
   String get failed_to_load_event_results => 'Failed to load event results';
 
   @override
@@ -2796,6 +2818,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelled => 'Cancelled';
+
+  @override
+  String get postponed => 'Postponed';
 
   @override
   String get route_permission_message =>

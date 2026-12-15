@@ -5,10 +5,10 @@ import 'package:adcc/features/auth/view/otpScreen/otp_entry_helper.dart';
 import 'package:adcc/features/auth/view/setupProfile/setup_profile_screen.dart';
 import 'package:adcc/features/home/view/home_screen.dart';
 import 'package:adcc/l10n/app_localizations.dart';
+import 'package:adcc/shared/widgets/otp_input_field.dart';
 // Server-side SMS OTP flow only; Firebase auth removed
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 import 'dart:async';
@@ -33,9 +33,8 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   bool _allowPop = false;
   String currentVerificationId = "";
 
-  final List<TextEditingController> _otpControllers =
-      List.generate(6, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  final TextEditingController _otpController = TextEditingController();
+  final FocusNode _otpFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -50,12 +49,8 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   void dispose() {
     timer?.cancel();
     cancel();
-    for (final controller in _otpControllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
+    _otpController.dispose();
+    _otpFocusNode.dispose();
     super.dispose();
   }
 
@@ -64,15 +59,15 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
     final receivedCode = OtpEntryHelper.sanitizeDigits(code ?? '');
     if (receivedCode.isEmpty) return;
 
-    final values = OtpEntryHelper.splitCode(receivedCode);
-    for (var i = 0; i < values.length; i++) {
-      _otpControllers[i].text = values[i];
-      _otpControllers[i].selection = TextSelection.collapsed(
-        offset: _otpControllers[i].text.length,
-      );
-    }
+    final digits = receivedCode.length > OtpEntryHelper.otpLength
+        ? receivedCode.substring(0, OtpEntryHelper.otpLength)
+        : receivedCode;
+    _otpController.value = TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(offset: digits.length),
+    );
 
-    if (values.length == OtpEntryHelper.otpLength) {
+    if (OtpEntryHelper.isCompleteCode(digits)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_isLoading) _verifyOtp();
       });
@@ -80,59 +75,14 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   }
 
   void _clearOtp() {
-    for (final controller in _otpControllers) {
-      controller.clear();
-    }
+    _otpController.clear();
   }
 
-  void _onOtpChanged(int index, String value) {
-    final digits = OtpEntryHelper.sanitizeDigits(value);
-
-    if (digits.isEmpty) {
-      _otpControllers[index].clear();
-      if (index > 0) {
-        _otpControllers[index - 1].clear();
-        _focusNodes[index - 1].requestFocus();
-      }
-      setState(() {});
-      return;
-    }
-
-    final safeDigit = digits.length > 1 ? digits[digits.length - 1] : digits[0];
-    _otpControllers[index].text = safeDigit;
-    _otpControllers[index].selection = TextSelection.collapsed(
-      offset: _otpControllers[index].text.length,
-    );
-
-    if (digits.length > 1) {
-      final fullCode = OtpEntryHelper.sanitizeDigits(
-        _otpControllers.map((controller) => controller.text).join() + digits,
-      );
-      final splitCode = OtpEntryHelper.splitCode(fullCode);
-      for (var i = 0; i < OtpEntryHelper.otpLength; i++) {
-        _otpControllers[i].text = splitCode[i];
-        _otpControllers[i].selection = TextSelection.collapsed(
-          offset: _otpControllers[i].text.length,
-        );
-      }
-    }
-
-    final nextIndex = OtpEntryHelper.nextIndexAfterEntry(index, value);
-    if (nextIndex != null) {
-      _focusNodes[nextIndex].requestFocus();
-    }
-
-    final joinedCode = OtpEntryHelper.buildCode(
-      _otpControllers.map((controller) => controller.text).toList(),
-    );
-
-    if (OtpEntryHelper.isCompleteCode(joinedCode)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_isLoading) _verifyOtp();
-      });
-    }
-
-    setState(() {});
+  void _onOtpCompleted(String code) {
+    if (!OtpEntryHelper.isCompleteCode(code)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_isLoading) _verifyOtp();
+    });
   }
 
   // ⏱ TIMER
@@ -188,7 +138,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   }
   // 🔐 VERIFY OTP (single handler for server or Firebase flows)
   Future<void> _verifyOtp() async {
-    final otp = _otpControllers.map((c) => c.text).join();
+    final otp = OtpEntryHelper.sanitizeDigits(_otpController.text);
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
@@ -436,66 +386,12 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
                               const SizedBox(height: 26),
 
                               /// OTP BOXES
-                              Directionality(
-                                textDirection: Directionality.of(context),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: List.generate(6, (index) {
-                                    return Container(
-                                      width: 48,
-                                      height: 56,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: const Color(0xFFD0D0D0),
-                                        ),
-                                      ),
-                                      child: KeyboardListener(
-                                        focusNode: FocusNode(),
-                                        onKeyEvent: (event) {
-                                          if (event is KeyDownEvent &&
-                                              event.logicalKey ==
-                                                  LogicalKeyboardKey.backspace &&
-                                              _otpControllers[index]
-                                                  .text
-                                                  .isEmpty &&
-                                              index > 0) {
-                                            _otpControllers[index - 1].clear();
-                                            _focusNodes[index - 1].requestFocus();
-                                          }
-                                        },
-                                        child: TextField(
-                                          controller: _otpControllers[index],
-                                          focusNode: _focusNodes[index],
-                                          textAlign: TextAlign.center,
-                                          textDirection: Directionality.of(context),
-                                          keyboardType: TextInputType.number,
-                                          inputFormatters: [
-                                            FilteringTextInputFormatter
-                                                .digitsOnly,
-                                            LengthLimitingTextInputFormatter(1),
-                                          ],
-                                          style: const TextStyle(
-                                            fontFamily: 'Outfit',
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.black,
-                                          ),
-                                          decoration: const InputDecoration(
-                                            border: InputBorder.none,
-                                            contentPadding: EdgeInsets.zero,
-                                          ),
-                                          onChanged: (value) {
-                                            _onOtpChanged(index, value);
-                                          },
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
+                              OtpInputField(
+                                controller: _otpController,
+                                focusNode: _otpFocusNode,
+                                length: OtpEntryHelper.otpLength,
+                                autofocus: true,
+                                onCompleted: _onOtpCompleted,
                               ),
 
                               const SizedBox(height: 20),

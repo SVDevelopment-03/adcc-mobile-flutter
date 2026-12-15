@@ -1,12 +1,15 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/features/route_details/view/route_details_screen.dart';
 import 'package:adcc/features/routes/view/official_cycling_track_page.dart';
 import 'package:adcc/features/routes/Models/track_model.dart';
 import 'package:adcc/features/routes/services/tracks_services.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/section_header.dart';
 import 'dart:ui';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class OfficialCyclingTracksSection extends StatefulWidget {
   const OfficialCyclingTracksSection({super.key});
@@ -34,11 +37,15 @@ class _OfficialCyclingTracksSectionState
     super.dispose();
   }
 
+  static const double _cardWidth = 240;
+  static const double _cardPad = 8;
+  static const double _imageHeight = (_cardWidth - 2 * _cardPad) / 1.54;
+  static const double _cardHeight = _imageHeight + 2 * _cardPad + 52;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 410,
-      padding: const EdgeInsets.fromLTRB(23, 24, 24, 13),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
@@ -51,8 +58,9 @@ class _OfficialCyclingTracksSectionState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: 23),
+            padding: EdgeInsets.zero,
             child: SectionHeader(
+              titleFontSize: 16, // same as event page headings
               title: AppLocalizations.of(context)!.officialCyclingTracks,
               showViewAll: true,
               onViewAll: () {
@@ -65,9 +73,9 @@ class _OfficialCyclingTracksSectionState
               },
             ),
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 12),
           SizedBox(
-            height: 293,
+            height: _cardHeight,
             child: FutureBuilder<List<TrackModel>>(
               future: _futureTracks,
               builder: (context, snapshot) {
@@ -115,7 +123,7 @@ class _OfficialCyclingTracksSectionState
     final tag = track.trackType.isNotEmpty ? track.trackType : AppLocalizations.of(context)!.track;
     final title = track.title;
     final date = track.city;
-    final time = '${track.distance ?? 0} km';
+    final time = AppUnits.withKm(track.distance ?? 0);
     final riders = track.status;
 
     return GestureDetector(
@@ -153,156 +161,134 @@ class _OfficialCyclingTracksSectionState
         );
       },
       child: Container(
-        width: 265,
-        height: 293,
-        padding: const EdgeInsets.all(12),
+        width: _cardWidth,
+        padding: const EdgeInsets.all(_cardPad),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFD1FFE6), Color(0xFFE9FFF3)],
-          ),
-          border: Border.all(color: const Color(0xFFB3ECFF)),
+          color: const Color(0xFFF2FFF8),
+          border: Border.all(color: const Color(0xFFBDEFD3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Whole image, no blur, same box on every card.
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Stack(
-                children: [
-                  Image.network(
-                    imagePath,
-                    width: 241,
-                    height: 173,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.asset(
-                        'assets/images/no-img.jpg',
-                        width: 241,
-                        height: 173,
-                        fit: BoxFit.cover,
-                      );
-                    },
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0x54000000), // black 33%
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            tag,
-                            style: const TextStyle(
-                              fontFamily: "Outfit",
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              height: 1.33, // 16 / 12
-                              letterSpacing: 0,
-                              color: Color(0xFFFFF4E3),
-                            ),
-                          ),
-                        ),
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: double.infinity,
+                height: _imageHeight,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Container(
+                        color: const Color(0xFF34473A),
+                        child: _trackImage(imagePath),
                       ),
                     ),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: "Outfit",
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            height: 1, // 100% line height
-                            letterSpacing: 0,
-                            color: AppColors.textDark,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    date,
-                                    style: const TextStyle(
-                                      fontFamily: "Outfit",
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w400,
-                                      height: 1, // 100% line height
-                                      letterSpacing: 0,
-                                      color: AppColors.charcoal,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    time,
-                                    style: const TextStyle(
-                                      fontFamily: "Outfit",
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w400,
-                                      height: 1,
-                                      letterSpacing: 0,
-                                      color: AppColors.charcoal,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                riders,
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontFamily: "Outfit",
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w400,
-                                  height: 1, // 100% line height
-                                  letterSpacing: 0,
-                                  color: Color(0xFF484A4D),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: _chip(tag),
                     ),
-                    const SizedBox(height: 0),
+                    if (riders.trim().isNotEmpty)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: _chip(
+                            riders[0].toUpperCase() + riders.substring(1)),
+                      ),
                   ],
                 ),
               ),
             ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: "Outfit",
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      SvgPicture.asset("assets/icons-new/location.svg",
+                          width: 13, height: 13),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          date,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _metaStyle,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      SvgPicture.asset("assets/icons-new/km.svg",
+                          width: 13, height: 13),
+                      const SizedBox(width: 4),
+                      Text(time, style: _metaStyle),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  static const TextStyle _metaStyle = TextStyle(
+    fontFamily: "Outfit",
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.2,
+    color: AppColors.charcoal,
+  );
+
+  Widget _trackImage(String imagePath) {
+    final provider = imagePath.startsWith('assets/')
+        ? AssetImage(imagePath) as ImageProvider
+        : WholeImage.providerFor(imagePath);
+    final fallback = Image.asset('assets/images/no-img.jpg', fit: BoxFit.cover);
+    if (provider == null) return fallback;
+    return Image(
+      image: provider,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      errorBuilder: (_, __, ___) => fallback,
+    );
+  }
+
+  Widget _chip(String text) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 3, 8, 3),
+          color: const Color(0x54000000),
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontFamily: "Outfit",
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+              height: 1.3,
+              color: Color(0xFFFFF4E3),
+            ),
+          ),
         ),
       ),
     );

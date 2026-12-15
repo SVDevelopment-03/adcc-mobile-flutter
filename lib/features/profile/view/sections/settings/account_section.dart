@@ -60,11 +60,15 @@ class AccountSection extends StatelessWidget {
                     ),
                   );
                 },
-                child: const _AccountTile(
-                  image: "assets/icons/phone_Icon.png",
-                  title: 'Change Phone',
-                  subtitle: 'Update phone number',
-                ),
+                child: Builder(builder: (context) {
+                  final ar =
+                      Localizations.localeOf(context).languageCode == 'ar';
+                  return _AccountTile(
+                    image: "assets/icons/phone_Icon.png",
+                    title: ar ? 'تغيير رقم الهاتف' : 'Change Phone',
+                    subtitle: ar ? 'تحديث رقم الهاتف' : 'Update phone number',
+                  );
+                }),
               ),
 
               // Divider(height: 1, thickness: 0.6),

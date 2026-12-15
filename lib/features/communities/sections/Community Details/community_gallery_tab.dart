@@ -5,6 +5,7 @@ import 'package:adcc/core/services/api_client.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CommunityGalleryTab extends StatefulWidget {
   final String? communityId;
@@ -52,7 +53,7 @@ class _CommunityGalleryTabState extends State<CommunityGalleryTab> {
 
   ImageProvider _resolveImage(String value) {
     if (value.startsWith('http')) {
-      return NetworkImage(value);
+      return WholeImage.network(value);
     }
 
     if (value.contains('base64,')) {

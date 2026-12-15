@@ -8,6 +8,7 @@ import 'package:adcc/core/utils/share_helper.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class EventsByCategoryViewAll extends StatefulWidget {
   final List<Event> events;
@@ -86,7 +87,7 @@ class _EventsByCategoryViewAllState extends State<EventsByCategoryViewAll> {
 
   String _formatParticipants(Event event) {
     final l = AppLocalizations.of(context)!;
-    return '${event.currentParticipants ?? 0}'
+    return '${event.registeredCount}'
         '${event.maxParticipants != null ? '/${event.maxParticipants}' : ''}'
         ' ${l.riders_suffix}';
   }
@@ -133,7 +134,7 @@ class _EventsByCategoryViewAllState extends State<EventsByCategoryViewAll> {
       case 'Awareness Rides':
         return l.event_badge_awareness;
       case 'Training & Clinics':
-        return l.event_badge_community_ride;
+        return l.event_badge_training;
       case 'Corporate Events':
         return l.event_badge_corporate;
       case 'National Events':
@@ -239,6 +240,7 @@ class _EventsByCategoryViewAllState extends State<EventsByCategoryViewAll> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 25),
                     child: SpecialRideCard(
+                      status: event.status,
                       imagePath: _getImagePath(event),
                       title: event.title,
                       date: event.formattedDate ??
@@ -276,15 +278,20 @@ class _EventsByCategoryViewAllState extends State<EventsByCategoryViewAll> {
                       badgeTextColor: const Color(0xFFFFF4E3),
                       shareBackgroundColor: const Color(0xFF1B1A6E),
                       shareIconColor: Colors.white,
-                      onShare: () {
-                        ShareHelper.share(
+                      onShare: () => ShareHelper.shareEvent(
                           context,
-                          ShareHelper.event(event.title, event.id,
-                              AppLocalizations.of(context)!),
-                          subject:
-                              AppLocalizations.of(context)!.share_event_subject,
-                        );
-                      },
+                          EventShareInfo(
+                            id: event.id,
+                            slug: event.slug,
+                            title: event.title,
+                            date: event.eventDate,
+                            startTime: event.eventTime,
+                            endTime: event.endTime,
+                            imageUrl: event.mainImage ??
+                                ((event.galleryImages?.isNotEmpty ?? false)
+                                    ? event.galleryImages!.first
+                                    : null),
+                          )),
                       onOpen: () => _openEvent(event),
                       onTap: () => _openEvent(event),
                     ),
@@ -472,8 +479,7 @@ class _EventCategoryRail extends StatelessWidget {
                       child: SizedBox(
                         width: 80,
                         height: 75,
-                        child: Image.network(
-                          imageUrl,
+                        child: Image(image: WholeImage.network(imageUrl),
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Container(
                             width: 80,

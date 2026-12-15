@@ -4,6 +4,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/core/services/lookup_service.dart';
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ProfileHeaderSection extends StatelessWidget {
   final bool showBackButton;
@@ -32,8 +33,7 @@ class ProfileHeaderSection extends StatelessWidget {
         profileImageUrl != null && profileImageUrl!.startsWith('http');
 
     if (hasNetworkImage) {
-      return Image.network(
-        profileImageUrl!,
+      return Image(image: WholeImage.network(profileImageUrl!),
         width: 107,
         height: 107,
         fit: BoxFit.cover,

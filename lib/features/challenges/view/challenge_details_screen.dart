@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 import 'package:adcc/core/utils/share_helper.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../repositories/challenges_repository.dart';
 import 'challenge_accepted_screen.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ChallengeDetailsScreen extends StatefulWidget {
   const ChallengeDetailsScreen({
@@ -73,6 +75,7 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
             ),
           ),
           'isJoined': isJoined,
+          'canJoin': challenge.isOpenForJoining,
           'isCompleted': false,
         };
         _isLoading = false;
@@ -175,8 +178,12 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
               _PrimaryActionButton(
                 text: data['isJoined'] == true
                     ? l10n.challenge_joined
-                    : l10n.challenge_join_now,
-                onPressed: (data['isJoined'] == true || _isJoining)
+                    : (data['canJoin'] == true
+                        ? l10n.challenge_join_now
+                        : l10n.challenge_closed),
+                onPressed: (data['isJoined'] == true ||
+                        data['canJoin'] != true ||
+                        _isJoining)
                     ? null
                     : () => _joinChallenge(data),
               ),
@@ -204,15 +211,23 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
 
     setState(() => _isJoining = true);
 
-    final success = await _repository.joinChallenge(widget.challengeId);
+    final result = await _repository.joinChallenge(widget.challengeId);
 
     if (!mounted) return;
-    setState(() => _isJoining = false);
+    setState(() {
+      _isJoining = false;
+      // Server says it's closed (status changed since the screen loaded):
+      // switch the button to "Challenge Closed".
+      if (result.notOpenForJoining) data['canJoin'] = false;
+    });
 
-    if (!success) {
+    if (!result.success) {
       final l10n = AppLocalizations.of(context)!;
+      final message = result.notOpenForJoining
+          ? l10n.challenge_not_open
+          : (result.serverMessage ?? l10n.challenge_join_failed);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.challenge_join_failed)),
+        SnackBar(content: Text(message)),
       );
       return;
     }
@@ -512,8 +527,7 @@ class _ChallengeImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (path.startsWith('http')) {
-      return Image.network(
-        path,
+      return Image(image: WholeImage.network(path),
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Image.asset(
           'assets/images/Rectangle22.png',
@@ -799,7 +813,7 @@ class _ProgressPanel extends StatelessWidget {
                 ),
               ),
               Text(
-                '$progress/$target $unit',
+                '$progress/$target ${AppUnits.localize(unit)}',
                 style: const TextStyle(
                   fontFamily: 'Outfit',
                   fontSize: 12,
@@ -1122,7 +1136,8 @@ class _PerformerRow extends StatelessWidget {
     final value = data['value'].toString();
     final parts = value.split(' ');
     final amount = parts.isEmpty ? value : parts.first;
-    final unit = parts.length > 1 ? parts.sublist(1).join(' ') : 'km';
+    final unit = AppUnits.localize(
+        parts.length > 1 ? parts.sublist(1).join(' ') : 'km');
 
     return SizedBox(
       height: 48,

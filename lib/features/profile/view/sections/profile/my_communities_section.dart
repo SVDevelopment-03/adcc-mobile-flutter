@@ -4,6 +4,7 @@ import 'package:adcc/features/communities/models/community_model.dart';
 import 'package:adcc/features/communities/repositories/communities_repository.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class MyCommunitiesSection extends StatefulWidget {
   final VoidCallback? onViewAll;
@@ -184,8 +185,7 @@ class _CommunityCard extends StatelessWidget {
           children: [
             Positioned.fill(
               child: community.imageUrl != null
-                  ? Image.network(
-                      community.imageUrl!,
+                  ? Image(image: WholeImage.network(community.imageUrl!),
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
                         color: const Color.fromARGB(255, 135, 126, 169),

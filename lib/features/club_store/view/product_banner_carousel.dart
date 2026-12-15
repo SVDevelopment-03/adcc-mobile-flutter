@@ -6,6 +6,7 @@ import 'package:adcc/features/challenges/view/leaderboard_screen.dart';
 import 'package:adcc/features/club_store/view/club_store_screen.dart';
 import 'package:adcc/features/home/view/home_screen.dart';
 import 'package:adcc/core/navigation/club_store_details_loader.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ProductBannerData {
   final String? title;
@@ -132,7 +133,7 @@ class _ProductBannerCarouselState extends State<ProductBannerCarousel> {
                       borderRadius: BorderRadius.circular(18),
                       image: item.imageUrl != null
                           ? DecorationImage(
-                              image: NetworkImage(item.imageUrl!),
+                              image: WholeImage.network(item.imageUrl!),
                               fit: BoxFit.contain,
                             )
                           : null,

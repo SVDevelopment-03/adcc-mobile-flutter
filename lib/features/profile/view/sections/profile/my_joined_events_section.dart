@@ -11,6 +11,7 @@ import 'package:adcc/core/utils/share_helper.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:adcc/utils/date_utils.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class MyJoinedEventsSection extends StatefulWidget {
   final VoidCallback? onViewAll;
@@ -75,7 +76,7 @@ class _MyJoinedEventsSectionState extends State<MyJoinedEventsSection> {
     }
 
     if (raw.startsWith('http')) {
-      return NetworkImage(raw);
+      return WholeImage.network(raw);
     }
 
     try {
@@ -185,6 +186,13 @@ class _MyJoinedEventsSectionState extends State<MyJoinedEventsSection> {
                               'Various tracks'),
                       imageProvider: _resolveImage(event.image),
                       eventId: event.id,
+                      shareInfo: EventShareInfo(
+                        id: event.id,
+                        title: event.title,
+                        date: event.date,
+                        startTime: event.time,
+                        imageUrl: event.image,
+                      ),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -273,6 +281,7 @@ class _EventCard extends StatelessWidget {
   final String trackName;
   final ImageProvider imageProvider;
   final String eventId;
+  final EventShareInfo shareInfo;
   final VoidCallback onTap;
   final double width;
 
@@ -284,11 +293,9 @@ class _EventCard extends StatelessWidget {
     required this.trackName,
     required this.imageProvider,
     required this.eventId,
+    required this.shareInfo,
     required this.onTap,
   });
-
-  AppLocalizations? _l10n(BuildContext context) =>
-      Localizations.of<AppLocalizations>(context, AppLocalizations);
 
   @override
   Widget build(BuildContext context) {
@@ -304,9 +311,8 @@ class _EventCard extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: Image(
+                  child: WholeImage(
                     image: imageProvider,
-                    fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: const Color.fromARGB(255, 201, 224, 255),
                     ),
@@ -341,19 +347,7 @@ class _EventCard extends StatelessWidget {
                   right: 15,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(50),
-                    onTap: () {
-                      final l10n = Localizations.of<AppLocalizations>(
-                          context, AppLocalizations);
-                      final shareText = l10n != null
-                          ? ShareHelper.event(title, eventId, l10n)
-                          : 'Event: $title\nID: $eventId';
-
-                      ShareHelper.share(
-                        context,
-                        shareText,
-                        subject: l10n?.share_event_subject ?? 'Share event',
-                      );
-                    },
+                    onTap: () => ShareHelper.shareEvent(context, shareInfo),
                     child: Container(
                       width: 25,
                       height: 25,

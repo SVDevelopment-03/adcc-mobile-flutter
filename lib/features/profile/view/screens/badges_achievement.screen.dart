@@ -13,6 +13,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/shared/widgets/banner_header.dart';
 import 'package:adcc/core/utils/image_source.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class BadgesAchievementsScreen extends StatefulWidget {
   const BadgesAchievementsScreen({super.key});
@@ -244,8 +245,7 @@ class _BadgesAchievementsScreenState extends State<BadgesAchievementsScreen> {
                           ),
                           child: ClipOval(
                             child: badge.imageUrl.startsWith('http')
-                                ? Image.network(
-                                    badge.imageUrl,
+                                ? Image(image: WholeImage.network(badge.imageUrl),
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Icon(
                                       badge.earned

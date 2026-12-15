@@ -29,7 +29,7 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
   String? _selectedGender;
   String? _selectedCountry;
   String? _selectedCity;
-  Country _selectedPhoneCountry = Country.parse('AE');
+  final Country _selectedPhoneCountry = Country.parse('AE');
   List<String> _availableCities = const [];
   bool _isLoadingCities = true;
 
@@ -51,23 +51,7 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
     if (widget.initialPhone != null && widget.initialPhone!.trim().isNotEmpty) {
       final rawPhone = widget.initialPhone!.trim();
       _phoneController.text = rawPhone.replaceFirst(RegExp(r'^\+'), '');
-      final digits = rawPhone.replaceAll(RegExp(r'\D+'), '');
-      if (digits.startsWith('971')) {
-        _selectedPhoneCountry = Country.parse('AE');
-      } else if (digits.startsWith('966')) {
-        _selectedPhoneCountry = Country.parse('SA');
-      }
     }
-  }
-
-  void _openPhoneCountryPicker() {
-    showCountryPicker(
-      context: context,
-      showPhoneCode: true,
-      onSelect: (Country country) {
-        setState(() => _selectedPhoneCountry = country);
-      },
-    );
   }
 
   String _normalizePhoneNumberForE164(String? rawValue) {
@@ -481,9 +465,8 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 0),
                                 child: Row(
                                   children: [
-                                    InkWell(
-                                      onTap: _openPhoneCountryPicker,
-                                      child: Padding(
+                                    // Country fixed to UAE (OTP works only for UAE numbers).
+                                    Padding(
                                         padding: const EdgeInsets.only(right: 8),
                                         child: Row(
                                           children: [
@@ -501,15 +484,9 @@ class _SetupProfileScreenState extends State<SetupProfileScreen> {
                                                 color: Color(0xFF333333),
                                               ),
                                             ),
-                                            const Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              size: 18,
-                                              color: Color(0xFF6D6D6D),
-                                            ),
                                           ],
                                         ),
                                       ),
-                                    ),
                                     Container(
                                       width: 1,
                                       height: 24,

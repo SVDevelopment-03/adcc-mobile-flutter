@@ -10,6 +10,7 @@ import 'package:adcc/features/routes/services/tracks_services.dart';
 import 'sections/official_cycling_tracks_section.dart';
 import 'sections/tracks_near_you_section.dart';
 import 'sections/explore_by_city_section.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 const String _routesPageBackgroundImage = TrackImgs.trackBackground;
 
@@ -151,24 +152,34 @@ class _RoutesTabState extends State<RoutesTab> {
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TracksNearYouSection(
-                selectedStatus: selectedStatus,
-                searchQuery: searchQuery,
+            // The city card above is drawn 57 up over the hero but still
+            // takes its space; pull the sections up so the gap below the
+            // card is the same 24 as between sections.
+            Transform.translate(
+              offset: Offset(0, visibleEntries.isNotEmpty ? -(57.0 - 24.0) : 0.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TracksNearYouSection(
+                      selectedStatus: selectedStatus,
+                      searchQuery: searchQuery,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: OfficialCyclingTracksSection(),
+                  ),
+                  const SizedBox(height: 24),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: ExploreByCitySection(),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 30),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: OfficialCyclingTracksSection(),
-            ),
-            const SizedBox(height: 30),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: ExploreByCitySection(),
-            ),
-            const SizedBox(height: 30),
           ],
         ),
       ),
@@ -397,8 +408,7 @@ class _TrackCategoryCardState extends State<_TrackCategoryCard> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(7.36),
                       child: imageUrl != null && imageUrl.trim().isNotEmpty
-                          ? Image.network(
-                              imageUrl,
+                          ? Image(image: WholeImage.network(imageUrl),
                               width: 80,
                               height: 75,
                               fit: BoxFit.cover,

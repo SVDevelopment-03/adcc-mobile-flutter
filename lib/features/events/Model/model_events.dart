@@ -11,6 +11,7 @@ class Event {
 
   final String? eventDate;
   final String? eventTime;
+  final String? endTime;
   final String? address;
 
   final int? maxParticipants;
@@ -54,6 +55,7 @@ class Event {
     this.mainImage,
     this.eventDate,
     this.eventTime,
+    this.endTime,
     this.address,
     this.maxParticipants,
     this.currentParticipants,
@@ -92,6 +94,7 @@ class Event {
       mainImage: json['mainImage']?.toString(),
       eventDate: json['eventDate']?.toString(),
       eventTime: json['eventTime']?.toString(),
+      endTime: json['endTime']?.toString(),
       address: json['address']?.toString(),
       maxParticipants: json['maxParticipants'] is int
           ? json['maxParticipants']
@@ -232,6 +235,18 @@ class Event {
   /// Internal events collect registrations (leads) through their own form
   /// instead of the regular app join flow.
   bool get isInternal => additionalData?['isInternal'] == true;
+
+  /// The registered-riders count shown to riders, same as the website: for an
+  /// internal event the website registration-form sign-ups (`formParticipants`),
+  /// otherwise the app registrations (`currentParticipants`).
+  int get registeredCount {
+    if (isInternal) {
+      final raw = additionalData?['formParticipants'];
+      final form = raw is num ? raw.toInt() : int.tryParse('${raw ?? ''}');
+      if (form != null) return form;
+    }
+    return currentParticipants ?? 0;
+  }
 
   /// The internal event's tracks (`_id`, `name`, `date` YYYY-MM-DD, `time` HH:mm),
   /// sorted by date and time.
@@ -392,6 +407,7 @@ class Event {
       'mainImage': mainImage,
       'eventDate': eventDate,
       'eventTime': eventTime,
+      'endTime': endTime,
       'address': address,
       'maxParticipants': maxParticipants,
       'currentParticipants': currentParticipants,
@@ -421,12 +437,15 @@ class Event {
 }
 
 /// Event statuses in which an event no longer takes registrations.
+/// Cancelled and Postponed events stay listed but can't be joined.
 const List<String> kRegistrationClosedStatuses = [
   'Closed',
   'Completed',
   'Archived',
   'Disabled',
   'Draft',
+  'Cancelled',
+  'Postponed',
 ];
 
 /// A track/location riders can pick when registering for an internal event.

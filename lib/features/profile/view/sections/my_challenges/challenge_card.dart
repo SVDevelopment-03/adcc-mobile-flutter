@@ -1,5 +1,6 @@
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ChallengeCard extends StatelessWidget {
   final String title;
@@ -42,8 +43,7 @@ class ChallengeCard extends StatelessWidget {
                 height: 195,
                 width: double.infinity,
                 child: image.startsWith('http')
-                    ? Image.network(
-                        image,
+                    ? Image(image: WholeImage.network(image),
                         fit: BoxFit.cover,
                       )
                     : Image.asset(

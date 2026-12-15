@@ -72,6 +72,8 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   Future<void> _loadUserName() async {
+    // A guest has no name (its profile would fall back to "Rider").
+    if (widget.fromGuest || await TokenStorageService.isGuestUser()) return;
     final storedName = (await TokenStorageService.getUserName())?.trim() ?? '';
     if (storedName.isNotEmpty) {
       if (mounted) setState(() => _userName = storedName);
@@ -209,6 +211,7 @@ class _HomeTabState extends State<HomeTab> {
                           name: widget.fromGuest
                               ? loc.welcome_guest
                               : (_userName.isNotEmpty ? _userName : ''),
+                          isGuest: widget.fromGuest,
                           weatherFuture: _weatherFuture,
                           onNotificationTap: () {
                             Navigator.of(context).push(

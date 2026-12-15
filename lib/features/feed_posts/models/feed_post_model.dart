@@ -17,6 +17,11 @@ class FeedPostModel {
   final bool isAuthor;
   final DateTime? createdAt;
   final List<FeedCommentModel> comments;
+  final String? eventId;
+  final String? eventTitle;
+  final String? trackId;
+  final String? trackTitle;
+  final String? location;
 
   const FeedPostModel({
     required this.id,
@@ -35,7 +40,18 @@ class FeedPostModel {
     required this.isAuthor,
     required this.createdAt,
     required this.comments,
+    this.eventId,
+    this.eventTitle,
+    this.trackId,
+    this.trackTitle,
+    this.location,
   });
+
+  static String? _optionalString(dynamic value) {
+    final raw = value is Map ? (value['_id'] ?? value['id']) : value;
+    final text = ResponseParser.asString(raw).trim();
+    return text.isEmpty ? null : text;
+  }
 
   factory FeedPostModel.fromJson(
     Map<String, dynamic> json, {
@@ -155,6 +171,11 @@ class FeedPostModel {
               .map(FeedCommentModel.fromJson)
               .toList()
           : const [],
+      eventId: _optionalString(json['eventId']),
+      eventTitle: _optionalString(json['eventTitle']),
+      trackId: _optionalString(json['trackId']),
+      trackTitle: _optionalString(json['trackTitle']),
+      location: _optionalString(json['location']),
     );
   }
 
@@ -289,6 +310,11 @@ class FeedPostModel {
       isAuthor: isAuthor ?? this.isAuthor,
       createdAt: createdAt,
       comments: comments,
+      eventId: eventId,
+      eventTitle: eventTitle,
+      trackId: trackId,
+      trackTitle: trackTitle,
+      location: location,
     );
   }
 }

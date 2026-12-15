@@ -3,6 +3,7 @@ import 'package:adcc/features/onboarding/models/onboarding_slide_model.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -290,8 +291,7 @@ class OnboardingSlide extends StatelessWidget {
       children: [
         Positioned.fill(
           child: data.imagePath.startsWith('http')
-              ? Image.network(
-                  data.imagePath,
+              ? Image(image: WholeImage.network(data.imagePath),
                   fit: BoxFit.cover,
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) return child;

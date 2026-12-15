@@ -146,13 +146,14 @@ class _ExploreByCitySectionState extends State<ExploreByCitySection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader(
+              titleFontSize: 16, // same as event page headings
               title: AppLocalizations.of(context)!.exploreByCity,
               onViewAll: () {},
               showViewAll: false,
             ),
             // const SizedBox(height: 15),
             GridView.builder(
-              padding: const EdgeInsets.only(top: 30, bottom: 120),
+              padding: const EdgeInsets.only(top: 12, bottom: 120),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

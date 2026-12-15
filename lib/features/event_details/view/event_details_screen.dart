@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/event_category_label.dart';
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/models/lookup_model.dart';
@@ -19,6 +20,7 @@ import 'package:adcc/features/profile/repositories/profile_repository.dart';
 import 'package:adcc/features/events/view/complete_event_result.dart';
 import 'package:adcc/features/events/view/cancel_registration.dart';
 import 'package:adcc/features/events/view/internal_event_registration_screen.dart';
+import 'package:adcc/core/utils/share_helper.dart';
 import 'package:adcc/features/events/view/join_event.dart';
 import 'package:adcc/core/services/token_storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -39,6 +41,9 @@ class EventDetailsScreen extends StatefulWidget {
 }
 
 class _EventDetailsScreenState extends State<EventDetailsScreen> {
+  /// The same gap between every section of the page.
+  static const double _sectionGap = 24;
+
   bool isRegistered = false;
   bool isStatusLoading = true;
   bool isLoading = false;
@@ -439,6 +444,56 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     if (result == true) await _refreshEventState();
   }
 
+  /// Postponed / Cancelled events can't be joined: their button says so
+  /// instead of "Closed" / "Join" (as the website's stamp does).
+  String? _blockedStatusLabel(AppLocalizations l) {
+    final s = (_event?.status ?? '').trim().toLowerCase();
+    if (s == 'postponed') return l.postponed;
+    if (s == 'cancelled' || s == 'canceled') return l.cancelled;
+    return null;
+  }
+
+  Widget _buildBlockedStatusAction(BuildContext context, String label) {
+    final l = AppLocalizations.of(context)!;
+    final cancelled = label == l.cancelled;
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: null,
+            style: ElevatedButton.styleFrom(
+              disabledBackgroundColor: cancelled
+                  ? const Color(0xFFC62828)
+                  : const Color(0xFFE8A317),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        if (isRegistered) ...[
+          const SizedBox(height: 12),
+          Text(
+            l.you_already_registered_for_event,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: Colors.black54),
+          ),
+        ],
+      ],
+    );
+  }
+
   /// Join / Registered button of an internal event. As on the website, guests
   /// can register too. A registration can't be withdrawn here: the submitted
   /// form stays with the organiser.
@@ -545,19 +600,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.descriptionLabel,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0XFF1A1C20),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
+                    // No "Description" heading: the text follows the title.
                     SizedBox(
                       width: 337,
                       child: Text(
@@ -576,7 +619,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: _sectionGap),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Row(
@@ -585,7 +628,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       child: _SmallInfoCard(
                         imagePath: "assets/icons/type.png",
                         title: AppLocalizations.of(context)!.typeLabel,
-                        value: _category,
+                        value: localizedEventCategory(context, _category),
                       ),
                     ),
                     if (_communityName.isNotEmpty) ...[
@@ -627,11 +670,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: _sectionGap),
               EventQuickInfoSection(event: _event),
               // Organised-by: only when an organiser was set in the dashboard.
               if (_organizerName.isNotEmpty) ...[
-                const SizedBox(height: 30),
+                const SizedBox(height: _sectionGap),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Text(
@@ -722,7 +765,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
               ],
               // Schedule: only when entries were added in the dashboard.
               if (_scheduleItems.isNotEmpty) ...[
-                const SizedBox(height: 30),
+                const SizedBox(height: _sectionGap),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Text(
@@ -753,27 +796,33 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 30),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: EventFacilitiesSection(
-                  facilities: _buildFacilities(context),
+              // Facilities: only when the event has some (no empty double gap).
+              if (_buildFacilities(context).isNotEmpty) ...[
+                const SizedBox(height: _sectionGap),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: EventFacilitiesSection(
+                    facilities: _buildFacilities(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 30),
+              ],
+              const SizedBox(height: _sectionGap),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: EventInfo(event: _event),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: _sectionGap),
               // Carries its own bottom spacing; renders nothing when empty.
               RequiredGearSection(event: _event),
               if (_buildRewardItems(context).isNotEmpty) ...[
                 EventRewardSection(
                   rewards: _buildRewardItems(context),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: _sectionGap),
               ],
+              // External events register on another site, so there is no
+              // in-app participant list to preview.
+              if (_externalRegistrationUri == null) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Container(
@@ -824,7 +873,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 ? AppLocalizations.of(context)!.loading
                                 : AppLocalizations.of(context)!
                                     .ridersRegistered(
-                                        (_event!.currentParticipants ?? 0)
+                                        _event!.registeredCount
                                             .toString()),
                             style: TextStyle(
                               fontSize: 11.2,
@@ -838,11 +887,16 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: _sectionGap),
+              ],
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 // Internal events: Join opens the website registration form
-                child: _event?.isInternal == true
+                child: _blockedStatusLabel(AppLocalizations.of(context)!) !=
+                        null
+                    ? _buildBlockedStatusAction(context,
+                        _blockedStatusLabel(AppLocalizations.of(context)!)!)
+                    : _event?.isInternal == true
                     ? _buildInternalEventAction(context)
                     : isStatusLoading
                         ? const Center(child: CircularProgressIndicator())
@@ -851,7 +905,10 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                               SizedBox(
                                 width: double.infinity,
                                 height: 52,
-                                child: _isGuest
+                                // Guests need an account only for in-app
+                                // registration; an external link opens for anyone.
+                                child: _isGuest &&
+                                        _externalRegistrationUri == null
                                     ? ElevatedButton(
                                         onPressed: () {
                                           Navigator.of(context).push(
@@ -959,7 +1016,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                         ),
                                       ),
                               ),
-                              if (_isGuest) ...[
+                              if (_isGuest &&
+                                  _externalRegistrationUri == null) ...[
                                 const SizedBox(height: 12),
                                 Text(
                                   AppLocalizations.of(context)!
@@ -971,7 +1029,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     height: 1.4,
                                   ),
                                 ),
-                              ] else if (isRegistered) ...[
+                              ] else if (!_isGuest && isRegistered) ...[
                                 const SizedBox(height: 12),
                                 SizedBox(
                                   width: double.infinity,
@@ -1027,6 +1085,46 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             ],
                           ),
               ),
+              if (_event != null) ...[
+                const SizedBox(height: 12),
+                // Share next to Join, like the website: image + title, date, time, link.
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: () => ShareHelper.shareEvent(
+                      context,
+                      EventShareInfo(
+                        id: _event!.id,
+                        slug: _event!.slug,
+                        title: _event!.title,
+                        date: _event!.eventDate,
+                        startTime: _event!.eventTime,
+                        endTime: _event!.endTime,
+                        imageUrl: _event!.mainImage ??
+                            ((_event!.galleryImages?.isNotEmpty ?? false)
+                                ? _event!.galleryImages!.first
+                                : null),
+                      ),
+                    ),
+                    icon: const Icon(Icons.share_outlined, size: 18),
+                    label: Text(
+                      AppLocalizations.of(context)!.share_event_button,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _primaryBlue,
+                      side: const BorderSide(color: _primaryBlue, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
