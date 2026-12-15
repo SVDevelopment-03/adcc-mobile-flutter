@@ -5,6 +5,7 @@ import 'package:adcc/core/services/api_client.dart';
 import 'package:adcc/core/services/user_api.dart';
 import 'package:adcc/features/auth/Services/auth_services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -18,6 +19,8 @@ class ChangePhoneScreen extends StatefulWidget {
 }
 
 class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
+  AppLocalizations get _l => AppLocalizations.of(context)!;
+
   _Step _step = _Step.enterNew;
 
   final _phoneController = TextEditingController(text: '501234567');
@@ -130,7 +133,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
   Future<void> _sendCurrentPhoneOtp() async {
     final currentPhone = await _getCurrentPhone();
     if (currentPhone == null || currentPhone.isEmpty) {
-      _showMessage('Current phone number not available');
+      _showMessage(_l.cpfCurrentNotAvailable);
       return;
     }
 
@@ -139,10 +142,10 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
       await AuthService.sendOtpToServer(recipient: currentPhone);
       if (!mounted) return;
       setState(() => _step = _Step.verifyCurrent);
-      _showMessage('OTP sent to your current phone');
+      _showMessage(_l.cpfOtpSentCurrent);
       _startCountdown();
     } catch (_) {
-      _showMessage('Could not send OTP to current phone. Please try again.');
+      _showMessage(_l.cpfOtpSendCurrentFailed);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -151,7 +154,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
   Future<void> _verifyCurrentPhoneOtp() async {
     final oldCode = _oldCodeController.text.trim();
     if (oldCode.length != 6) {
-      _showMessage('Please enter the 6-digit OTP sent to your current phone');
+      _showMessage(_l.cpfEnterOtpCurrent);
       return;
     }
 
@@ -162,14 +165,14 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
       final payload = responseData['data'] is Map ? responseData['data'] as Map<String, dynamic> : responseData;
       final token = payload['changeToken']?.toString();
       if (token == null || token.isEmpty) {
-        throw Exception('Could not verify current phone.');
+        throw Exception(_l.cpfCouldNotVerifyCurrent);
       }
 
       _changeToken = token;
       _oldCodeController.clear();
       if (!mounted) return;
       setState(() => _step = _Step.enterNewAfterVerify);
-      _showMessage('Current phone verified. Please enter your new phone number');
+      _showMessage(_l.cpfCurrentVerified);
     } catch (error) {
       _showMessage(error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -180,7 +183,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
   Future<void> _sendNewPhoneOtp() async {
     final phone = _normalizePhone(_phoneController.text);
     if (phone.isEmpty || phone.length < 8) {
-      throw Exception('Please enter a valid new phone number');
+      throw Exception(_l.cpfInvalidNewPhone);
     }
     await AuthService.sendOtpToServer(recipient: phone);
   }
@@ -190,12 +193,12 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     final newPhone = _normalizePhone(_phoneController.text);
 
     if (_changeToken == null || _changeToken!.isEmpty) {
-      _showMessage('Current phone verification is required before updating the number');
+      _showMessage(_l.cpfCurrentVerificationRequired);
       return;
     }
 
     if (newPhone.isEmpty || newCode.length != 6) {
-      _showMessage('Please enter the 6-digit OTP sent to your new phone');
+      _showMessage(_l.cpfEnterOtpNew);
       return;
     }
 
@@ -204,7 +207,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
       await UserApi.confirmPhoneChangeWithToken(_changeToken!, newPhone, newCode);
       if (!mounted) return;
       setState(() => _step = _Step.success);
-      _showMessage('Phone number updated successfully');
+      _showMessage(_l.cpfPhoneUpdated);
     } catch (error) {
       _showMessage(error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -314,19 +317,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 34),
-          const Text(
-            'Current phone number',
+          Text(
+            _l.cpfCurrentTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF121212),
-              fontSize: 32,
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               height: 1.08,
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'We’ll send a verification code to your current number.',
+          Text(
+            _l.cpfCurrentSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF64748B),
@@ -335,10 +338,10 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 30),
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Current Phone Number',
+              _l.cpfCurrentLabel,
               style: TextStyle(
                 color: Color(0xFF1F2937),
                 fontSize: 14,
@@ -372,6 +375,12 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                 Expanded(
                   child: Text(
                     maskedPhone,
+                    // Phone numbers read left-to-right in Arabic too
+                    textDirection: TextDirection.ltr,
+                    // ...but sit next to the flag, whichever side it is on
+                    textAlign: Directionality.of(context) == TextDirection.rtl
+                        ? TextAlign.right
+                        : TextAlign.left,
                     style: const TextStyle(
                       color: Color(0xFF1B1B1B),
                       fontSize: 16,
@@ -405,8 +414,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      'Send OTP to current phone',
+                  : Text(
+                      _l.cpfSendOtpCurrent,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -439,19 +448,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 34),
-          const Text(
-            'Verify your current phone number',
+          Text(
+            _l.cpfVerifyCurrentTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF121212),
-              fontSize: 31,
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               height: 1.08,
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Enter the OTP sent to your current phone number.',
+          Text(
+            _l.cpfVerifyCurrentSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF64748B),
@@ -548,8 +557,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      'Verify current phone',
+                  : Text(
+                      _l.cpfVerifyCurrentButton,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -582,19 +591,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 34),
-          const Text(
-            'Enter your new phone number',
+          Text(
+            _l.cpfNewTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF121212),
-              fontSize: 32,
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               height: 1.08,
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'We’ll send a verification code to your new number.',
+          Text(
+            _l.cpfNewSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF64748B),
@@ -603,10 +612,10 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 30),
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Phone Number',
+              _l.cpfPhoneLabel,
               style: TextStyle(
                 color: Color(0xFF1F2937),
                 fontSize: 14,
@@ -627,7 +636,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                   await _sendNewPhoneOtp();
                   if (!mounted) return;
                   setState(() => _step = _Step.verifyNew);
-                  _showMessage('OTP sent to your new phone');
+                  _showMessage(_l.cpfOtpSentNew);
                   _startCountdown();
                 } catch (error) {
                   _showMessage(error.toString().replaceFirst('Exception: ', ''));
@@ -652,8 +661,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      'Send OTP to new phone',
+                  : Text(
+                      _l.cpfSendOtpNew,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -690,19 +699,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 34),
-          const Text(
-            'Verify your new phone number',
+          Text(
+            _l.cpfVerifyNewTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF121212),
-              fontSize: 31,
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               height: 1.08,
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'We’ve sent a verification code to your new phone number.',
+          Text(
+            _l.cpfVerifyNewSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF64748B),
@@ -733,8 +742,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'New Phone Number',
+                      Text(
+                        _l.cpfNewLabel,
                         style: TextStyle(
                           color: Color(0xFF7A8497),
                           fontSize: 12,
@@ -743,6 +752,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                       const SizedBox(height: 4),
                       Text(
                         formattedPhone,
+                        textDirection: TextDirection.ltr,
                         style: const TextStyle(
                           color: Color(0xFF101828),
                           fontSize: 16,
@@ -762,8 +772,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
-                    'Edit',
+                  child: Text(
+                    _l.cpfEdit,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -775,10 +785,10 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 26),
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Enter OTP',
+              _l.cpfEnterOtp,
               style: TextStyle(
                 color: Color(0xFF1F2937),
                 fontSize: 14,
@@ -848,7 +858,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
           const SizedBox(height: 22),
           if (_resendSeconds > 0)
             Text(
-              'Resend the OTP in $_resendSeconds sec',
+              _l.cpfResendIn(_resendSeconds),
               style: const TextStyle(
                 color: Color(0xFF7A8497),
                 fontSize: 13,
@@ -858,8 +868,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
           else
             TextButton(
               onPressed: _sending ? null : _sendNewPhoneOtp,
-              child: const Text(
-                'Send OTP to new phone',
+              child: Text(
+                _l.cpfSendOtpNew,
                 style: TextStyle(
                   color: Color(0xFF4D5E73),
                   fontSize: 13,
@@ -890,8 +900,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      'Update phone number',
+                  : Text(
+                      _l.cpfUpdateButton,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -921,19 +931,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Phone number changed\nsuccessfully',
+          Text(
+            _l.cpfChangedTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF1B1B1B),
-              fontSize: 28,
+              fontSize: 22,
               fontWeight: FontWeight.w700,
               height: 1.2,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Your phone number has been updated successfully',
+          Text(
+            _l.cpfChangedSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF64748B),
@@ -974,8 +984,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'New Phone Number',
+                      Text(
+                        _l.cpfNewLabel,
                         style: TextStyle(
                           color: Color(0xFFEAE6FF),
                           fontSize: 13,
@@ -985,6 +995,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '+971 ${_phoneController.text.trim()}',
+                        textDirection: TextDirection.ltr,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
@@ -1029,8 +1040,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
-                'Back to Home',
+              child: Text(
+                _l.cpfBackToHome,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -1060,8 +1071,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
-          'Change Phone Number',
+        title: Text(
+          _l.cpfScreenTitle,
           style: TextStyle(
             color: Color(0xFF121212),
             fontSize: 18,

@@ -35,7 +35,12 @@ class RouteEventsSection extends StatelessWidget {
   String _getStatusText(String status, BuildContext context) {
     switch (status.toLowerCase()) {
       case 'upcoming':
+      case 'open':
         return AppLocalizations.of(context)!.event_status_open;
+      case 'full':
+        return AppLocalizations.of(context)!.event_status_full;
+      case 'closed':
+        return AppLocalizations.of(context)!.event_status_closed;
       case 'ongoing':
         return AppLocalizations.of(context)!.live;
       case 'completed':
@@ -45,14 +50,20 @@ class RouteEventsSection extends StatelessWidget {
       case 'postponed':
         return AppLocalizations.of(context)!.postponed;
       default:
-        return status;
+        // Anything else (e.g. Draft) is never shown to riders
+        return '';
     }
   }
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'upcoming':
+      case 'open':
         return const Color(0xFF328700);
+      case 'full':
+        return const Color(0xFFE8A317);
+      case 'closed':
+        return Colors.grey;
       case 'ongoing':
         return AppColors.deepRed;
       case 'completed':
@@ -172,13 +183,16 @@ class _EventCard extends StatelessWidget {
                 Positioned.fill(
                     child:
                         Container(color: Colors.black.withValues(alpha: 0.12))),
-                Positioned(
-                    top: 12,
-                    left: 12,
-                    child: _MiniChip(
-                        text: status,
-                        statusColor: statusColor,
-                        isRegistered: status.toLowerCase() == 'open')),
+                if (status.isNotEmpty)
+                  Positioned(
+                      top: 12,
+                      left: 12,
+                      child: _MiniChip(
+                          text: status,
+                          statusColor: statusColor,
+                          // The compact chip is for Open (label is localized)
+                          isRegistered: status ==
+                              AppLocalizations.of(context)!.event_status_open)),
                 Positioned(
                   top: 12,
                   right: 12,

@@ -2606,6 +2606,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get event_status_open => 'Open';
 
   @override
+  String get event_status_full => 'Full';
+
+  @override
+  String get event_status_closed => 'Closed';
+
+  @override
   String get popular_communities => 'Popular Communities';
 
   @override
@@ -3639,4 +3645,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get eventCancelledMessage =>
       'This event has been cancelled, so registration is closed.';
+
+  @override
+  String get cpfCurrentNotAvailable => 'Current phone number not available';
+
+  @override
+  String get cpfOtpSentCurrent => 'OTP sent to your current phone';
+
+  @override
+  String get cpfOtpSendCurrentFailed =>
+      'Could not send OTP to current phone. Please try again.';
+
+  @override
+  String get cpfEnterOtpCurrent =>
+      'Please enter the 6-digit OTP sent to your current phone';
+
+  @override
+  String get cpfCouldNotVerifyCurrent => 'Could not verify current phone.';
+
+  @override
+  String get cpfCurrentVerified =>
+      'Current phone verified. Please enter your new phone number';
+
+  @override
+  String get cpfInvalidNewPhone => 'Please enter a valid new phone number';
+
+  @override
+  String get cpfCurrentVerificationRequired =>
+      'Current phone verification is required before updating the number';
+
+  @override
+  String get cpfEnterOtpNew =>
+      'Please enter the 6-digit OTP sent to your new phone';
+
+  @override
+  String get cpfPhoneUpdated => 'Phone number updated successfully';
+
+  @override
+  String get cpfCurrentTitle => 'Current phone number';
+
+  @override
+  String get cpfCurrentSubtitle =>
+      'We’ll send a verification code to your current number.';
+
+  @override
+  String get cpfCurrentLabel => 'Current Phone Number';
+
+  @override
+  String get cpfSendOtpCurrent => 'Send OTP to current phone';
+
+  @override
+  String get cpfVerifyCurrentTitle => 'Verify your current phone number';
+
+  @override
+  String get cpfVerifyCurrentSubtitle =>
+      'Enter the OTP sent to your current phone number.';
+
+  @override
+  String get cpfVerifyCurrentButton => 'Verify current phone';
+
+  @override
+  String get cpfNewTitle => 'Enter your new phone number';
+
+  @override
+  String get cpfNewSubtitle =>
+      'We’ll send a verification code to your new number.';
+
+  @override
+  String get cpfPhoneLabel => 'Phone Number';
+
+  @override
+  String get cpfOtpSentNew => 'OTP sent to your new phone';
+
+  @override
+  String get cpfSendOtpNew => 'Send OTP to new phone';
+
+  @override
+  String get cpfVerifyNewTitle => 'Verify your new phone number';
+
+  @override
+  String get cpfVerifyNewSubtitle =>
+      'We’ve sent a verification code to your new phone number.';
+
+  @override
+  String get cpfNewLabel => 'New Phone Number';
+
+  @override
+  String get cpfEdit => 'Edit';
+
+  @override
+  String get cpfEnterOtp => 'Enter OTP';
+
+  @override
+  String get cpfUpdateButton => 'Update phone number';
+
+  @override
+  String get cpfChangedTitle => 'Phone number changed\nsuccessfully';
+
+  @override
+  String get cpfChangedSubtitle =>
+      'Your phone number has been updated successfully';
+
+  @override
+  String get cpfBackToHome => 'Back to Home';
+
+  @override
+  String get cpfScreenTitle => 'Change Phone Number';
+
+  @override
+  String cpfResendIn(int seconds) {
+    return 'Resend the OTP in $seconds sec';
+  }
 }

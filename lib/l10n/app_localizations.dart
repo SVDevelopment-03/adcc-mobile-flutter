@@ -5067,6 +5067,18 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get event_status_open;
 
+  /// No description provided for @event_status_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get event_status_full;
+
+  /// No description provided for @event_status_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get event_status_closed;
+
   /// No description provided for @popular_communities.
   ///
   /// In en, this message translates to:
@@ -6920,6 +6932,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This event has been cancelled, so registration is closed.'**
   String get eventCancelledMessage;
+
+  /// No description provided for @cpfCurrentNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Current phone number not available'**
+  String get cpfCurrentNotAvailable;
+
+  /// No description provided for @cpfOtpSentCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP sent to your current phone'**
+  String get cpfOtpSentCurrent;
+
+  /// No description provided for @cpfOtpSendCurrentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send OTP to current phone. Please try again.'**
+  String get cpfOtpSendCurrentFailed;
+
+  /// No description provided for @cpfEnterOtpCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 6-digit OTP sent to your current phone'**
+  String get cpfEnterOtpCurrent;
+
+  /// No description provided for @cpfCouldNotVerifyCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify current phone.'**
+  String get cpfCouldNotVerifyCurrent;
+
+  /// No description provided for @cpfCurrentVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Current phone verified. Please enter your new phone number'**
+  String get cpfCurrentVerified;
+
+  /// No description provided for @cpfInvalidNewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid new phone number'**
+  String get cpfInvalidNewPhone;
+
+  /// No description provided for @cpfCurrentVerificationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Current phone verification is required before updating the number'**
+  String get cpfCurrentVerificationRequired;
+
+  /// No description provided for @cpfEnterOtpNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 6-digit OTP sent to your new phone'**
+  String get cpfEnterOtpNew;
+
+  /// No description provided for @cpfPhoneUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number updated successfully'**
+  String get cpfPhoneUpdated;
+
+  /// No description provided for @cpfCurrentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current phone number'**
+  String get cpfCurrentTitle;
+
+  /// No description provided for @cpfCurrentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll send a verification code to your current number.'**
+  String get cpfCurrentSubtitle;
+
+  /// No description provided for @cpfCurrentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Phone Number'**
+  String get cpfCurrentLabel;
+
+  /// No description provided for @cpfSendOtpCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP to current phone'**
+  String get cpfSendOtpCurrent;
+
+  /// No description provided for @cpfVerifyCurrentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your current phone number'**
+  String get cpfVerifyCurrentTitle;
+
+  /// No description provided for @cpfVerifyCurrentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the OTP sent to your current phone number.'**
+  String get cpfVerifyCurrentSubtitle;
+
+  /// No description provided for @cpfVerifyCurrentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify current phone'**
+  String get cpfVerifyCurrentButton;
+
+  /// No description provided for @cpfNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your new phone number'**
+  String get cpfNewTitle;
+
+  /// No description provided for @cpfNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll send a verification code to your new number.'**
+  String get cpfNewSubtitle;
+
+  /// No description provided for @cpfPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get cpfPhoneLabel;
+
+  /// No description provided for @cpfOtpSentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP sent to your new phone'**
+  String get cpfOtpSentNew;
+
+  /// No description provided for @cpfSendOtpNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP to new phone'**
+  String get cpfSendOtpNew;
+
+  /// No description provided for @cpfVerifyNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your new phone number'**
+  String get cpfVerifyNewTitle;
+
+  /// No description provided for @cpfVerifyNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve sent a verification code to your new phone number.'**
+  String get cpfVerifyNewSubtitle;
+
+  /// No description provided for @cpfNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Phone Number'**
+  String get cpfNewLabel;
+
+  /// No description provided for @cpfEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cpfEdit;
+
+  /// No description provided for @cpfEnterOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter OTP'**
+  String get cpfEnterOtp;
+
+  /// No description provided for @cpfUpdateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update phone number'**
+  String get cpfUpdateButton;
+
+  /// No description provided for @cpfChangedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number changed\nsuccessfully'**
+  String get cpfChangedTitle;
+
+  /// No description provided for @cpfChangedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number has been updated successfully'**
+  String get cpfChangedSubtitle;
+
+  /// No description provided for @cpfBackToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get cpfBackToHome;
+
+  /// No description provided for @cpfScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Phone Number'**
+  String get cpfScreenTitle;
+
+  /// No description provided for @cpfResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend the OTP in {seconds} sec'**
+  String cpfResendIn(int seconds);
 }
 
 class _AppLocalizationsDelegate

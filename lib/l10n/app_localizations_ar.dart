@@ -2594,6 +2594,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get event_status_open => 'مفتوح';
 
   @override
+  String get event_status_full => 'مكتمل العدد';
+
+  @override
+  String get event_status_closed => 'مغلق';
+
+  @override
   String get popular_communities => 'المجتمعات الشائعة';
 
   @override
@@ -3616,4 +3622,111 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get eventCancelledMessage =>
       'تم إلغاء هذه الفعالية، لذا فإن التسجيل مغلق.';
+
+  @override
+  String get cpfCurrentNotAvailable => 'رقم الهاتف الحالي غير متوفر';
+
+  @override
+  String get cpfOtpSentCurrent => 'تم إرسال رمز التحقق إلى هاتفك الحالي';
+
+  @override
+  String get cpfOtpSendCurrentFailed =>
+      'تعذّر إرسال رمز التحقق إلى هاتفك الحالي. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get cpfEnterOtpCurrent =>
+      'يرجى إدخال رمز التحقق المكوّن من 6 أرقام المرسل إلى هاتفك الحالي';
+
+  @override
+  String get cpfCouldNotVerifyCurrent => 'تعذّر التحقق من هاتفك الحالي.';
+
+  @override
+  String get cpfCurrentVerified =>
+      'تم التحقق من هاتفك الحالي. يرجى إدخال رقم هاتفك الجديد';
+
+  @override
+  String get cpfInvalidNewPhone => 'يرجى إدخال رقم هاتف جديد صالح';
+
+  @override
+  String get cpfCurrentVerificationRequired =>
+      'يجب التحقق من هاتفك الحالي قبل تحديث الرقم';
+
+  @override
+  String get cpfEnterOtpNew =>
+      'يرجى إدخال رمز التحقق المكوّن من 6 أرقام المرسل إلى هاتفك الجديد';
+
+  @override
+  String get cpfPhoneUpdated => 'تم تحديث رقم الهاتف بنجاح';
+
+  @override
+  String get cpfCurrentTitle => 'رقم الهاتف الحالي';
+
+  @override
+  String get cpfCurrentSubtitle => 'سنرسل رمز تحقق إلى رقمك الحالي.';
+
+  @override
+  String get cpfCurrentLabel => 'رقم الهاتف الحالي';
+
+  @override
+  String get cpfSendOtpCurrent => 'إرسال رمز التحقق إلى الهاتف الحالي';
+
+  @override
+  String get cpfVerifyCurrentTitle => 'تحقّق من رقم هاتفك الحالي';
+
+  @override
+  String get cpfVerifyCurrentSubtitle =>
+      'أدخل رمز التحقق المرسل إلى رقم هاتفك الحالي.';
+
+  @override
+  String get cpfVerifyCurrentButton => 'تحقّق من الهاتف الحالي';
+
+  @override
+  String get cpfNewTitle => 'أدخل رقم هاتفك الجديد';
+
+  @override
+  String get cpfNewSubtitle => 'سنرسل رمز تحقق إلى رقمك الجديد.';
+
+  @override
+  String get cpfPhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get cpfOtpSentNew => 'تم إرسال رمز التحقق إلى هاتفك الجديد';
+
+  @override
+  String get cpfSendOtpNew => 'إرسال رمز التحقق إلى الهاتف الجديد';
+
+  @override
+  String get cpfVerifyNewTitle => 'تحقّق من رقم هاتفك الجديد';
+
+  @override
+  String get cpfVerifyNewSubtitle => 'أرسلنا رمز تحقق إلى رقم هاتفك الجديد.';
+
+  @override
+  String get cpfNewLabel => 'رقم الهاتف الجديد';
+
+  @override
+  String get cpfEdit => 'تعديل';
+
+  @override
+  String get cpfEnterOtp => 'أدخل رمز التحقق';
+
+  @override
+  String get cpfUpdateButton => 'تحديث رقم الهاتف';
+
+  @override
+  String get cpfChangedTitle => 'تم تغيير رقم الهاتف\nبنجاح';
+
+  @override
+  String get cpfChangedSubtitle => 'تم تحديث رقم هاتفك بنجاح';
+
+  @override
+  String get cpfBackToHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get cpfScreenTitle => 'تغيير رقم الهاتف';
+
+  @override
+  String cpfResendIn(int seconds) {
+    return 'إعادة إرسال الرمز خلال $seconds ثانية';
+  }
 }
