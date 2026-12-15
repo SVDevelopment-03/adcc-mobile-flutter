@@ -3614,4 +3614,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get internalEventRegistrationClosed => 'Registration closed';
+
+  @override
+  String get registrationClosedMessage =>
+      'Registration for this event is closed.';
+
+  @override
+  String get eventCompletedTitle => 'Event completed';
+
+  @override
+  String get eventCompletedMessage =>
+      'This event has already taken place, so registration is closed.';
+
+  @override
+  String get eventPostponedTitle => 'Event postponed';
+
+  @override
+  String get eventPostponedMessage =>
+      'This event has been postponed. Registration will reopen once a new date is announced.';
+
+  @override
+  String get eventCancelledTitle => 'Event cancelled';
+
+  @override
+  String get eventCancelledMessage =>
+      'This event has been cancelled, so registration is closed.';
 }

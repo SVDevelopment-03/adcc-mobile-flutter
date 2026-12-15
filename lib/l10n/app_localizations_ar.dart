@@ -3592,4 +3592,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get internalEventRegistrationClosed => 'التسجيل مغلق';
+
+  @override
+  String get registrationClosedMessage => 'التسجيل في هذه الفعالية مغلق.';
+
+  @override
+  String get eventCompletedTitle => 'انتهت الفعالية';
+
+  @override
+  String get eventCompletedMessage =>
+      'أُقيمت هذه الفعالية بالفعل، لذا فإن التسجيل مغلق.';
+
+  @override
+  String get eventPostponedTitle => 'تم تأجيل الفعالية';
+
+  @override
+  String get eventPostponedMessage =>
+      'تم تأجيل هذه الفعالية. سيُعاد فتح التسجيل عند الإعلان عن موعد جديد.';
+
+  @override
+  String get eventCancelledTitle => 'تم إلغاء الفعالية';
+
+  @override
+  String get eventCancelledMessage =>
+      'تم إلغاء هذه الفعالية، لذا فإن التسجيل مغلق.';
 }

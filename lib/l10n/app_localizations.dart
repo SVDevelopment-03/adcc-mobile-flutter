@@ -6878,6 +6878,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Registration closed'**
   String get internalEventRegistrationClosed;
+
+  /// No description provided for @registrationClosedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration for this event is closed.'**
+  String get registrationClosedMessage;
+
+  /// No description provided for @eventCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event completed'**
+  String get eventCompletedTitle;
+
+  /// No description provided for @eventCompletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This event has already taken place, so registration is closed.'**
+  String get eventCompletedMessage;
+
+  /// No description provided for @eventPostponedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event postponed'**
+  String get eventPostponedTitle;
+
+  /// No description provided for @eventPostponedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This event has been postponed. Registration will reopen once a new date is announced.'**
+  String get eventPostponedMessage;
+
+  /// No description provided for @eventCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event cancelled'**
+  String get eventCancelledTitle;
+
+  /// No description provided for @eventCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This event has been cancelled, so registration is closed.'**
+  String get eventCancelledMessage;
 }
 
 class _AppLocalizationsDelegate

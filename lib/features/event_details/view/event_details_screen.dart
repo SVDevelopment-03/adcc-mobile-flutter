@@ -1,4 +1,5 @@
 import 'package:adcc/core/utils/event_category_label.dart';
+import 'package:adcc/core/utils/registration_closed_reason.dart';
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/models/lookup_model.dart';
@@ -444,18 +445,33 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     if (result == true) await _refreshEventState();
   }
 
-  /// Postponed / Cancelled events can't be joined: their button says so
-  /// instead of "Closed" / "Join" (as the website's stamp does).
-  String? _blockedStatusLabel(AppLocalizations l) {
-    final s = (_event?.status ?? '').trim().toLowerCase();
-    if (s == 'postponed') return l.postponed;
-    if (s == 'cancelled' || s == 'canceled') return l.cancelled;
-    return null;
+  /// Why this event can't be joined, or null when Join should show.
+  /// Postponed / Cancelled always block. Completed / closed / past events block
+  /// unless the rider is registered (they keep "View past result" / "Registered").
+  RegistrationClosedReason? _registrationClosedReason(AppLocalizations l) {
+    final event = _event;
+    if (event == null) return null;
+    final s = (event.status ?? '').trim().toLowerCase();
+    final cancelledOrPostponed =
+        s == 'postponed' || s == 'cancelled' || s == 'canceled';
+    if (!cancelledOrPostponed && (isStatusLoading || isRegistered)) return null;
+    return registrationClosedReason(
+      l,
+      status: event.status,
+      eventDate: event.eventDate,
+      isClosed: event.isRegistrationClosed,
+    );
   }
 
-  Widget _buildBlockedStatusAction(BuildContext context, String label) {
+  Widget _buildBlockedStatusAction(
+      BuildContext context, RegistrationClosedReason reason) {
     final l = AppLocalizations.of(context)!;
-    final cancelled = label == l.cancelled;
+    final s = (_event?.status ?? '').trim().toLowerCase();
+    final color = s == 'cancelled' || s == 'canceled'
+        ? const Color(0xFFC62828)
+        : s == 'postponed'
+            ? const Color(0xFFE8A317)
+            : Colors.grey;
     return Column(
       children: [
         SizedBox(
@@ -464,22 +480,30 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
           child: ElevatedButton(
             onPressed: null,
             style: ElevatedButton.styleFrom(
-              disabledBackgroundColor: cancelled
-                  ? const Color(0xFFC62828)
-                  : const Color(0xFFE8A317),
+              disabledBackgroundColor: color,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
             child: Text(
-              label,
+              reason.title,
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          reason.message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 12,
+            color: Color(0xFF6A7282),
+            height: 1.4,
           ),
         ),
         if (isRegistered) ...[
@@ -892,10 +916,13 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 // Internal events: Join opens the website registration form
-                child: _blockedStatusLabel(AppLocalizations.of(context)!) !=
+                child: _registrationClosedReason(
+                            AppLocalizations.of(context)!) !=
                         null
-                    ? _buildBlockedStatusAction(context,
-                        _blockedStatusLabel(AppLocalizations.of(context)!)!)
+                    ? _buildBlockedStatusAction(
+                        context,
+                        _registrationClosedReason(
+                            AppLocalizations.of(context)!)!)
                     : _event?.isInternal == true
                     ? _buildInternalEventAction(context)
                     : isStatusLoading

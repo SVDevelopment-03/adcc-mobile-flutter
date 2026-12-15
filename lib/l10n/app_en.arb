@@ -1323,5 +1323,12 @@
     "internalEventInvalidEmail": "Please enter a valid email address.",
     "internalEventInvalidMobile": "Please enter a valid mobile number for the selected country code.",
     "internalEventLocationsRequired": "Select at least one race location.",
-    "internalEventRegistrationClosed": "Registration closed"
+    "internalEventRegistrationClosed": "Registration closed",
+    "registrationClosedMessage": "Registration for this event is closed.",
+    "eventCompletedTitle": "Event completed",
+    "eventCompletedMessage": "This event has already taken place, so registration is closed.",
+    "eventPostponedTitle": "Event postponed",
+    "eventPostponedMessage": "This event has been postponed. Registration will reopen once a new date is announced.",
+    "eventCancelledTitle": "Event cancelled",
+    "eventCancelledMessage": "This event has been cancelled, so registration is closed."
 }
