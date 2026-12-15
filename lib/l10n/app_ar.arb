@@ -1316,5 +1316,12 @@
     "internalEventInvalidEmail": "يرجى إدخال بريد إلكتروني صحيح.",
     "internalEventInvalidMobile": "يرجى إدخال رقم جوال صحيح لرمز الدولة المحدد.",
     "internalEventLocationsRequired": "اختر موقع سباق واحداً على الأقل.",
-    "internalEventRegistrationClosed": "التسجيل مغلق"
+    "internalEventRegistrationClosed": "التسجيل مغلق",
+    "registrationClosedMessage": "التسجيل في هذه الفعالية مغلق.",
+    "eventCompletedTitle": "انتهت الفعالية",
+    "eventCompletedMessage": "أُقيمت هذه الفعالية بالفعل، لذا فإن التسجيل مغلق.",
+    "eventPostponedTitle": "تم تأجيل الفعالية",
+    "eventPostponedMessage": "تم تأجيل هذه الفعالية. سيُعاد فتح التسجيل عند الإعلان عن موعد جديد.",
+    "eventCancelledTitle": "تم إلغاء الفعالية",
+    "eventCancelledMessage": "تم إلغاء هذه الفعالية، لذا فإن التسجيل مغلق."
 }

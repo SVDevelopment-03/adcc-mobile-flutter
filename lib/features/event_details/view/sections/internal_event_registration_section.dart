@@ -1,4 +1,5 @@
 import 'package:adcc/core/constants/nationalities.dart';
+import 'package:adcc/core/utils/registration_closed_reason.dart';
 import 'package:adcc/features/events/Model/model_events.dart';
 import 'package:adcc/features/events/services/events_service.dart';
 import 'package:adcc/l10n/app_localizations.dart';
@@ -358,8 +359,14 @@ class _InternalEventRegistrationSectionState
     final l = AppLocalizations.of(context)!;
     final languageCode = Localizations.localeOf(context).languageCode;
 
-    if (widget.event.isRegistrationClosed) {
-      return _messageCard(l.internalEventRegistrationClosed);
+    final closedReason = registrationClosedReason(
+      l,
+      status: widget.event.status,
+      eventDate: widget.event.eventDate,
+      isClosed: widget.event.isRegistrationClosed,
+    );
+    if (closedReason != null) {
+      return _messageCard(closedReason.title, closedReason.message);
     }
     if (_submitted) {
       return _messageCard(
