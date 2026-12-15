@@ -10,6 +10,7 @@ import 'package:adcc/features/challenges/repositories/challenges_repository.dart
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -255,7 +256,7 @@ class _LeaderboardHeroCard extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           image.startsWith('http')
-              ? Image.network(image,
+              ? Image(image: WholeImage.network(image),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Image.asset(
                       'assets/images/Rectangle22.png',
@@ -656,8 +657,7 @@ class _ActiveChallengeCard extends StatelessWidget {
         children: [
           Positioned.fill(
             child: data.image.startsWith('http')
-                ? Image.network(
-                    data.image,
+                ? Image(image: WholeImage.network(data.image),
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Image.asset(
                       'assets/images/no-img.jpg',
@@ -854,8 +854,7 @@ class _RecentChallengeTile extends StatelessWidget {
             ),
             child: Center(
               child: challenge.image.startsWith('http')
-                  ? Image.network(
-                      challenge.image,
+                  ? Image(image: WholeImage.network(challenge.image),
                       width: 38,
                       height: 38,
                       fit: BoxFit.contain,
@@ -951,8 +950,7 @@ class _ProgressConnectCard extends StatelessWidget {
           child: SizedBox(
             height: 155,
             width: double.infinity,
-            child: Image.network(
-              imageUrl,
+            child: Image(image: WholeImage.network(imageUrl),
               fit: BoxFit.fitWidth,
               errorBuilder: (_, __, ___) => Container(
                 color: const Color(0xFF094AAD),

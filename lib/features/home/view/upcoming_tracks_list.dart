@@ -1,5 +1,7 @@
+import 'package:adcc/core/utils/event_category_label.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/theme/app_colors.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 import 'package:adcc/features/home/models/home_models.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -30,6 +32,8 @@ class UpcomingTracksList extends StatelessWidget {
             title: e.title,
             day: e.date,
             type: e.type,
+            isPostponed: e.isPostponed,
+            isCancelled: e.isCancelled,
           ),
         )
         .toList();
@@ -63,6 +67,9 @@ class UpcomingEventCard extends StatelessWidget {
   static const Color _chipBlue = Color(0xFF435974);
 
   static const double cardHeight = 295;
+
+  /// Bottom of the card taken by the info box (type, title, date).
+  static const double _infoReserve = 100;
 
   final EventModel event;
   final double width;
@@ -108,21 +115,51 @@ class UpcomingEventCard extends StatelessWidget {
           Positioned.fill(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: event.image.startsWith('http')
-                  ? Image.network(
-                      event.image,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/images/no-img.jpg',
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Image.asset(
-                      event.image,
-                      fit: BoxFit.cover,
-                    ),
+              // Whole image above the info box (wide website banners would
+              // otherwise lose their sides), blurred copy behind it.
+              child: WholeImage(
+                image: event.image.startsWith('http')
+                    ? WholeImage.network(event.image)
+                    : AssetImage(event.image) as ImageProvider,
+                imagePadding: const EdgeInsets.only(bottom: _infoReserve),
+                errorBuilder: (_, __, ___) => Image.asset(
+                  'assets/images/no-img.jpg',
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
           ),
+
+          /// POSTPONED / CANCELLED STAMP (as on the website)
+          if (event.isPostponed || event.isCancelled)
+            PositionedDirectional(
+              top: 12,
+              start: 12,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: event.isCancelled
+                      ? const Color(0xFFC62828)
+                      : const Color(0xFFE8A317),
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black26, blurRadius: 4),
+                  ],
+                ),
+                child: Text(
+                  event.isCancelled
+                      ? AppLocalizations.of(context)!.cancelled
+                      : AppLocalizations.of(context)!.postponed,
+                  style: const TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
 
           /// SHARE BUTTON
           // Positioned(
@@ -184,7 +221,7 @@ class UpcomingEventCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        event.type,
+                        localizedEventCategory(context, event.type),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.start,
@@ -259,6 +296,8 @@ class EventModel {
   final String title;
   final String day;
   final String type;
+  final bool isPostponed;
+  final bool isCancelled;
 
   EventModel({
     this.id = '',
@@ -266,5 +305,7 @@ class EventModel {
     required this.title,
     required this.day,
     required this.type,
+    this.isPostponed = false,
+    this.isCancelled = false,
   });
 }

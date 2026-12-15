@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 import 'package:adcc/core/utils/share_helper.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../repositories/challenges_repository.dart';
 import 'challenge_accepted_screen.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ChallengeDetailsScreen extends StatefulWidget {
   const ChallengeDetailsScreen({
@@ -525,8 +527,7 @@ class _ChallengeImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (path.startsWith('http')) {
-      return Image.network(
-        path,
+      return Image(image: WholeImage.network(path),
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Image.asset(
           'assets/images/Rectangle22.png',
@@ -812,7 +813,7 @@ class _ProgressPanel extends StatelessWidget {
                 ),
               ),
               Text(
-                '$progress/$target $unit',
+                '$progress/$target ${AppUnits.localize(unit)}',
                 style: const TextStyle(
                   fontFamily: 'Outfit',
                   fontSize: 12,
@@ -1135,7 +1136,8 @@ class _PerformerRow extends StatelessWidget {
     final value = data['value'].toString();
     final parts = value.split(' ');
     final amount = parts.isEmpty ? value : parts.first;
-    final unit = parts.length > 1 ? parts.sublist(1).join(' ') : 'km';
+    final unit = AppUnits.localize(
+        parts.length > 1 ? parts.sublist(1).join(' ') : 'km');
 
     return SizedBox(
       height: 48,

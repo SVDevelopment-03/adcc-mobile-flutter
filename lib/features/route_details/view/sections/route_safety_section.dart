@@ -2,6 +2,7 @@ import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/theme/app_colors.dart';
 
 class RouteSafetySection extends StatelessWidget {
   final String safetyMessage;
@@ -40,9 +41,10 @@ class RouteSafetySection extends StatelessWidget {
             Text(
               AppLocalizations.of(context)!.safetyInformation,
               style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: Colors.black,
+                // Same as the event page section headings.
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textDark,
               ),
             ),
             const SizedBox(height: 10),

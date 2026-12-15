@@ -25,15 +25,15 @@ class RouteFacilitiesSection extends StatelessWidget {
           Text(
             AppLocalizations.of(context)!.facilities,
             style: const TextStyle(
-              fontFamily: "Outfit",
-              fontSize: 20,
+              // Same as the event page section headings.
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textDark,
             ),
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 95,
+            height: _FacilityCard.height,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
@@ -63,14 +63,22 @@ class _FacilityCard extends StatelessWidget {
     required this.label,
   });
 
-  
+  static const double width = 90;
+  static const double height = 88;
+  static const double _iconSize = 24;
+
+  Widget _fallbackIcon() => const Icon(
+        Icons.check_circle_outline,
+        size: _iconSize,
+        color: Color(0xFF2E9D63),
+      );
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 90.56,
-      height: 74.67,
-      padding: const EdgeInsets.fromLTRB(8, 11, 8, 8),
+      width: width,
+      height: height,
+      padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
@@ -83,36 +91,44 @@ class _FacilityCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (iconPath.isNotEmpty)
-            CachedNetworkImage(
-              imageUrl: iconPath,
-              width: 22,
-              height: 22,
-              fit: BoxFit.contain,
-              errorWidget: (_, __, ___) => const Icon(
-                Icons.error_outline,
-                size: 22,
-                color: Color(0xFF3C9ABA),
+          // Same spot in every card, whatever the label length. The badge
+          // also hides the white square some uploaded icons have.
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: iconPath.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: iconPath,
+                    width: _iconSize,
+                    height: _iconSize,
+                    fit: BoxFit.contain,
+                    errorWidget: (_, __, ___) => _fallbackIcon(),
+                  )
+                : _fallbackIcon(),
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Center(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: "Outfit",
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  height: 1.15,
+                  color: AppColors.charcoal,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-            )
-          else
-            const Icon(
-              Icons.error_outline,
-              size: 22,
-              color: Color(0xFF3C9ABA),
             ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: "Outfit",
-              fontSize: 15.4727,
-              color: Colors.black,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
           ),
         ],
       ),

@@ -74,7 +74,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
       _startResendCountdown();
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to send OTP')));
+          SnackBar(content: Text(_t('Failed to send OTP', 'تعذّر إرسال رمز التحقق'))));
     } finally {
       setState(() => isOld ? _sendingOld = false : _sendingNew = false);
     }
@@ -92,6 +92,10 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
 
   String _getOtpValue() => _otpController.text;
 
+  /// English or Arabic text, following the app language.
+  String _t(String en, String ar) =>
+      Localizations.localeOf(context).languageCode == 'ar' ? ar : en;
+
   Future<void> _confirm() async {
     if (_newPhoneController.text.trim().isEmpty) return;
     final newPhone = _newPhoneController.text.trim();
@@ -102,11 +106,13 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     try {
       final resp = await UserApi.confirmPhoneChange(newPhone, oldCode, newCode);
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Phone updated')));
+          .showSnackBar(SnackBar(
+              content: Text(_t('Phone updated', 'تم تحديث رقم الهاتف'))));
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to update phone')));
+          SnackBar(
+              content: Text(_t('Failed to update phone', 'تعذّر تحديث رقم الهاتف'))));
     } finally {
       setState(() => _confirming = false);
     }
@@ -120,8 +126,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Change Phone Number',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(_t('Change Phone Number', 'تغيير رقم الهاتف'),
+            style: const TextStyle(fontWeight: FontWeight.w600)),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.white,
@@ -168,18 +174,19 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
               const SizedBox(height: 32),
 
               // Header Text
-              const Text(
-                'Verify youre new phone number',
-                style: TextStyle(
+              Text(
+                _t('Verify your new phone number', 'تحقق من رقم هاتفك الجديد'),
+                style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: Colors.black),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Enter the OTP sent to your new phone number',
-                style: TextStyle(
+              Text(
+                _t('Enter the OTP sent to your new phone number',
+                    'أدخل رمز التحقق المرسل إلى رقم هاتفك الجديد'),
+                style: const TextStyle(
                     fontSize: 14, color: Color(0xFF666666)),
                 textAlign: TextAlign.center,
               ),
@@ -199,9 +206,9 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'New Phone Number',
-                          style: TextStyle(
+                        Text(
+                          _t('New Phone Number', 'رقم الهاتف الجديد'),
+                          style: const TextStyle(
                               fontSize: 12, color: Color(0xFF999999)),
                         ),
                         const SizedBox(height: 6),
@@ -220,7 +227,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     ElevatedButton.icon(
                       onPressed: () => setState(() => _isEditingPhone = true),
                       icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit'),
+                      label: Text(_t('Edit', 'تعديل')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF455B6B),
                         foregroundColor: Colors.white,
@@ -239,8 +246,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('New Phone Number',
-                        style: TextStyle(
+                    Text(_t('New Phone Number', 'رقم الهاتف الجديد'),
+                        style: const TextStyle(
                             fontSize: 14, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     AppPhoneNumberField(
@@ -276,8 +283,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                                     valueColor:
                                         AlwaysStoppedAnimation(Colors.white)),
                               )
-                            : const Text('Send OTP',
-                                style: TextStyle(
+                            : Text(_t('Send OTP', 'إرسال رمز التحقق'),
+                                style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),
@@ -287,8 +294,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Enter OTP',
-                        style: TextStyle(
+                    Text(_t('Enter OTP', 'أدخل رمز التحقق'),
+                        style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: Colors.black)),
@@ -315,8 +322,9 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     // Resend Timer
                     Text(
                       _resendCountdown > 0
-                          ? 'Resend the OTP in $_resendCountdown sec'
-                          : 'Resend OTP',
+                          ? _t('Resend the OTP in $_resendCountdown sec',
+                              'إعادة إرسال الرمز خلال $_resendCountdown ثانية')
+                          : _t('Resend OTP', 'إعادة إرسال الرمز'),
                       style: TextStyle(
                         fontSize: 13,
                         color: _resendCountdown > 0
@@ -353,8 +361,8 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                                     valueColor:
                                         AlwaysStoppedAnimation(Colors.white)),
                               )
-                            : const Text('Verify & Continue',
-                                style: TextStyle(
+                            : Text(_t('Verify & Continue', 'تحقق ومتابعة'),
+                                style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600)),
                       ),
                     ),

@@ -9,6 +9,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'dart:ui';
 import 'package:adcc/core/services/lookup_service.dart';
 import 'package:adcc/core/constants/api_endpoints.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CommunityListCard extends StatelessWidget {
   final CommunityModel community;
@@ -361,8 +362,7 @@ class _AvatarCircle extends StatelessWidget {
         height: 25,
         width: 25,
         child: ClipOval(
-          child: Image.network(
-            imagePath,
+          child: Image(image: WholeImage.network(imagePath),
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(
               color: Colors.grey[300],

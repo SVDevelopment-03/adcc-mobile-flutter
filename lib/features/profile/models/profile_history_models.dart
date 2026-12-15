@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/utils/response_parser.dart';
 
 class ProfilePerformanceInsights {
@@ -124,7 +125,9 @@ class ProfileEventHistoryItem {
     );
 
     final distanceLabel =
-        distanceValue.contains('km') ? distanceValue : '$distanceValue km';
+        AppUnits.localize(distanceValue.contains('km')
+            ? distanceValue
+            : AppUnits.withKm(distanceValue));
 
     return ProfileEventHistoryItem(
       id: ResponseParser.asString(

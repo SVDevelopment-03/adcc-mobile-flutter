@@ -40,6 +40,22 @@ class LookupService {
 
   void setCache(String type, List<LookupModel> items) => _cache[type] = items;
 
+  /// Synchronously localizes [text] using an already-cached lookup list:
+  /// matches the entry by value, English label or Arabic label (any case)
+  /// and returns its display text for [localeCode]. Null when not cached.
+  String? cachedDisplayFor(String type, String text, String? localeCode) {
+    final key = text.trim().toLowerCase();
+    if (key.isEmpty) return null;
+    for (final item in _cache[type] ?? const <LookupModel>[]) {
+      if (item.value.trim().toLowerCase() == key ||
+          item.label.trim().toLowerCase() == key ||
+          item.labelAr.trim().toLowerCase() == key) {
+        return item.displayFor(localeCode);
+      }
+    }
+    return null;
+  }
+
   /// Clears a single type from the cache.
   void invalidate(String type) => _cache.remove(type);
 

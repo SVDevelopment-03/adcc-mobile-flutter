@@ -15,6 +15,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:adcc/l10n/app_localizations.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CommunitiesScreen extends StatefulWidget {
   const CommunitiesScreen({super.key});
@@ -607,7 +608,7 @@ class _CommunitiesTopBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 458,
+      height: 448,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -808,11 +809,57 @@ class _CommunityTypeStrip extends StatelessWidget {
     required this.categoryImageBuilder,
   });
 
+  static const double _tileWidth = 92;
+  static const double _imageHeight = 70;
+  static const double _labelHeight = 34;
+
+  Widget _placeholder() => Container(
+        width: double.infinity,
+        height: _imageHeight,
+        color: const Color(0xFFE5E7EB),
+        child: const Icon(
+          Icons.image_not_supported,
+          color: Color(0xFF9CA3AF),
+          size: 24,
+        ),
+      );
+
+  Widget _label(BuildContext context, String category) {
+    Text build(String text) => Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          // Cap system font scaling so two lines always fit the tile.
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.1),
+          style: const TextStyle(
+            fontFamily: "Outfit",
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+            height: 1.15,
+            color: Color(0xFF000000),
+          ),
+        );
+
+    final locale = Localizations.localeOf(context).languageCode;
+    if (locale != 'ar') return build(category);
+    final cached = LookupService.instance.cachedDisplayFor(
+        ApiEndpoints.lookupTypeCommunityCategory, category, locale);
+    if (cached != null && cached.isNotEmpty) return build(cached);
+    return FutureBuilder<String>(
+      future: LookupService.instance
+          .resolveLabel(ApiEndpoints.lookupTypeCommunityCategory, category)
+          .catchError((_) => category),
+      builder: (_, snap) => build(snap.data ?? category),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 146,
-      padding: const EdgeInsets.fromLTRB(13, 10, 13, 10),
+      height: 6 + _imageHeight + 6 + _labelHeight + 20,
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: const Color(0xFFE5E7EB), width: 1.16),
@@ -825,107 +872,62 @@ class _CommunityTypeStrip extends StatelessWidget {
           ),
         ],
       ),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final selected = selectedCategory == categories[index];
-          final category = categories[index];
-          final imageUrl = categoryImageBuilder(category);
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          // Same inset on both ends, in English (LTR) and Arabic (RTL).
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          itemCount: categories.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, index) {
+            final selected = selectedCategory == categories[index];
+            final category = categories[index];
+            final imageUrl = categoryImageBuilder(category);
 
-          return GestureDetector(
-            onTap: () => onCategoryTap(category),
-            child: Container(
-              width: 92,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10.36),
-                border: Border.all(
-                  color: selected
-                      ? const Color(0xFFF96291)
-                      : const Color(0xFFFFB5CB),
-                  width: .61,
+            return GestureDetector(
+              onTap: () => onCategoryTap(category),
+              child: Container(
+                width: _tileWidth,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10.36),
+                  border: Border.all(
+                    color: selected
+                        ? const Color(0xFFF96291)
+                        : const Color(0xFFFFB5CB),
+                    width: selected ? 1.2 : .61,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(7.36),
+                        child: imageUrl.isNotEmpty
+                            ? Image(
+                                image: WholeImage.network(imageUrl),
+                                width: double.infinity,
+                                height: _imageHeight,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _placeholder(),
+                              )
+                            : _placeholder(),
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                        child: Center(child: _label(context, category)),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(7.36),
-                      child: imageUrl.isNotEmpty
-                          ? Image.network(
-                              imageUrl,
-                              width: 80,
-                              height: 75,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                width: 80,
-                                height: 75,
-                                color: const Color(0xFFE5E7EB),
-                                child: const Icon(
-                                  Icons.image_not_supported,
-                                  color: Color(0xFF9CA3AF),
-                                  size: 24,
-                                ),
-                              ),
-                            )
-                          : Container(
-                              width: 80,
-                              height: 75,
-                              color: const Color(0xFFE5E7EB),
-                              child: const Icon(
-                                Icons.image_not_supported,
-                                color: Color(0xFF9CA3AF),
-                                size: 24,
-                              ),
-                            ),
-                    ),
-                  ),
-                  FutureBuilder<String>(
-                    future: () async {
-                      final locale =
-                          await LanguageStorageService.getLocaleCode();
-                      if (locale != null &&
-                          locale.trim().toLowerCase().startsWith('ar')) {
-                        try {
-                          final resolved = await LookupService.instance
-                              .resolveLabel(
-                                  ApiEndpoints.lookupTypeCommunityCategory,
-                                  category);
-                          return resolved;
-                        } catch (_) {
-                          return category;
-                        }
-                      }
-                      return category;
-                    }(),
-                    builder: (ctx, snap) {
-                      final text =
-                          snap.connectionState == ConnectionState.done &&
-                                  snap.data != null
-                              ? snap.data!
-                              : category;
-
-                      return Text(
-                        text,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: "Outfit",
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          height: 1.1,
-                          color: Color(0xFF000000),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

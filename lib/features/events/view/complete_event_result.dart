@@ -6,6 +6,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:adcc/utils/date_utils.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CompleteEvenetResult extends StatefulWidget {
   final String eventId;
@@ -114,7 +115,7 @@ class _CompleteEvenetResultState extends State<CompleteEvenetResult> {
     }
 
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
-      return NetworkImage(raw);
+      return WholeImage.network(raw);
     }
 
     try {
@@ -387,11 +388,10 @@ class _EventSummaryCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Image(
-              image: imageProvider,
+            child: SizedBox(
               height: 87,
               width: 95,
-              fit: BoxFit.cover,
+              child: WholeImage(image: imageProvider),
             ),
           ),
           const SizedBox(width: 12),

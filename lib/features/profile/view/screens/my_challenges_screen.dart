@@ -77,7 +77,7 @@ class _MyChallengesScreenState extends State<MyChallengesScreen>
         centerTitle: true,
         leadingWidth: 60,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
+          padding: const EdgeInsetsDirectional.only(start: 16),
           child: GestureDetector(
             onTap: () => Navigator.pop(context),
             child: Container(

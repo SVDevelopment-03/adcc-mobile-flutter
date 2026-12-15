@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:adcc/features/challenges/models/challenge_model.dart';
@@ -38,7 +39,7 @@ class RecentChallengesSection extends StatelessWidget {
             .map(
               (e) => {
                 'title': e.title,
-                'distance': '${e.progress} ${e.unit}',
+                'distance': '${e.progress} ${AppUnits.localize(e.unit)}',
                 'duration': l10n.challenge_days_left(e.daysLeft),
                 'timeAgo': e.status,
               },

@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/features/challenges/view/widgets/my_challenge_card.dart';
@@ -59,7 +60,7 @@ class _MyChallengesScreenState extends State<MyChallengesScreen> {
   }
 
   MyChallengeCardData _mapChallengeToCard(ChallengeModel c) {
-    final progressLabel = '${c.progress} / ${c.target} ${c.unit}'.trim();
+    final progressLabel = '${c.progress} / ${c.target} ${AppUnits.localize(c.unit)}'.trim();
     final progressVal = c.target > 0 ? (c.progress / c.target) : 0.0;
     final imagePath =
         c.image.startsWith('http') ? 'assets/images/no-img.jpg' : c.image;

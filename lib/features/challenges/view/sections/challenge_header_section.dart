@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ChallengeHeaderSection extends StatelessWidget {
   final String imagePath;
@@ -33,8 +34,7 @@ class ChallengeHeaderSection extends StatelessWidget {
           errorBuilder: (_, __, ___) => _fallback(),
         );
       } else if (imagePath.startsWith('http')) {
-        return Image.network(
-          imagePath,
+        return Image(image: WholeImage.network(imagePath),
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,

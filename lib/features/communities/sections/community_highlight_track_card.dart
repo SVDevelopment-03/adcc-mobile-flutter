@@ -1,6 +1,7 @@
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/shared/widgets/adaptive_image.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class CommunityHighlightTrackCard extends StatelessWidget {
   final String imagePath;
@@ -40,11 +41,10 @@ class CommunityHighlightTrackCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10.4581),
-                  child: AdaptiveImage(
-                    imagePath: imagePath,
+                  child: SizedBox(
                     width: 312,
                     height: 178.6592,
-                    fit: BoxFit.cover,
+                    child: WholeImage.fromSource(imagePath),
                   ),
                 ),
                 Padding(

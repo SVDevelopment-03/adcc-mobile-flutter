@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/features/route_details/view/route_details_screen.dart';
@@ -124,7 +125,7 @@ class _CityTracksPageState extends State<CityTracksPage> {
                       imagePath: t.image,
                       title: t.title,
                       city: t.city,
-                      distance: "${t.distance ?? 0} km",
+                      distance: AppUnits.withKm(t.distance ?? 0),
                         subtitle:
                           (t.description.trim().isNotEmpty) ? t.description : '${t.trackType} • ${t.surfaceType}',
                       difficulty: t.difficulty,

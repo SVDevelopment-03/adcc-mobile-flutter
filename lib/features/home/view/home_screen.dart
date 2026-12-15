@@ -8,6 +8,7 @@ import 'package:adcc/features/communities/view/community_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/services/token_storage_service.dart';
 import '../../../shared/widgets/custom_bottom_nav.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -28,12 +29,16 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _currentIndex;
   bool _hasRequestedPermissions = false;
 
+  /// Many screens open Home without saying whether this is a guest session,
+  /// so the stored session decides (otherwise a guest showed as "Rider").
+  late bool _isGuest = widget.fromGuest;
+
   static const Color _homeBackgroundColor = Color(0xFFEAF3FF);
 
   List<Widget> get _pages => [
         HomeTab(
           onTabChange: _changeTab,
-          fromGuest: widget.fromGuest,
+          fromGuest: _isGuest,
         ),
         const EventsTab(),
         const CommunitiesScreen(),
@@ -45,6 +50,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    TokenStorageService.isGuestUser().then((isGuest) {
+      if (mounted && isGuest != _isGuest) setState(() => _isGuest = isGuest);
+    });
     _requestPermissions();
   }
 

@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -317,7 +318,7 @@ class _RouteMapWidgetState extends State<RouteMapWidget> {
     if (distanceInMeters < 1000) {
       return '${distanceInMeters.toStringAsFixed(0)} m';
     } else {
-      return '${(distanceInMeters / 1000).toStringAsFixed(1)} km';
+      return AppUnits.withKm((distanceInMeters / 1000).toStringAsFixed(1));
     }
   }
 

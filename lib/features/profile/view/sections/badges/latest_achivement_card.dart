@@ -169,6 +169,7 @@ import 'package:adcc/features/profile/repositories/profile_repository.dart';
 import 'package:adcc/features/profile/models/profile_history_models.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class LatestAchievementCard extends StatefulWidget {
   const LatestAchievementCard({super.key});
@@ -341,8 +342,7 @@ class _LatestAchievementCardState extends State<LatestAchievementCard> {
 
   Widget _buildBackgroundImage(String image) {
     if (image.isNotEmpty && image.startsWith('http')) {
-      return Image.network(
-        image,
+      return Image(image: WholeImage.network(image),
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Image.asset(
           'assets/images/achievements-bg.png',

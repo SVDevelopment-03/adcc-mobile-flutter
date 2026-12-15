@@ -17,7 +17,6 @@ import 'sections/route_title_section.dart';
 import 'sections/route_description_section.dart';
 import 'sections/route_details_grid_section.dart';
 import 'sections/route_facilities_section.dart';
-import 'sections/route_safety_section.dart';
 import 'sections/route_photos_section.dart';
 import 'sections/route_action_buttons_section.dart';
 
@@ -34,6 +33,8 @@ class RouteDetailsScreen extends StatefulWidget {
 }
 
 class _RouteDetailsScreenState extends State<RouteDetailsScreen> {
+  static const double _sectionGap = 24;
+
   final TracksService _tracksService = TracksService();
 
   TrackModel? _track;
@@ -155,12 +156,13 @@ class _RouteDetailsScreenState extends State<RouteDetailsScreen> {
       );
     }
 
-    final routeDetails = {
-      'distance': "${_track!.distance ?? 0} km",
-      'elevation': _withUnit(_track!.elevation, 'm'),
-      'type': _capitalize(_track!.type),
-      'avg_time': _avgTimeLabel(),
-      'pace': _resolvePaceLabel(),
+    // Only details the track actually has (no placeholders or defaults).
+    final routeDetails = <String, String>{
+      if (_distanceLabel() != null) 'distance': _distanceLabel()!,
+      if (_elevationLabel() != null) 'elevation': _elevationLabel()!,
+      if (_capitalize(_track!.type) != '—') 'type': _capitalize(_track!.type),
+      if (_avgTimeLabel() != null) 'avg_time': _avgTimeLabel()!,
+      if (_resolvePaceLabel() != null) 'pace': _resolvePaceLabel()!,
     };
 
     final facilities = _track!.facilities
@@ -214,32 +216,23 @@ class _RouteDetailsScreenState extends State<RouteDetailsScreen> {
               RouteDescriptionSection(
                 description: _track!.description,
               ),
-              const SizedBox(height: 24),
-              RouteDetailsGridSection(routeDetails: routeDetails),
-              const SizedBox(height: 40),
-              RouteFacilitiesSection(facilities: facilities),
-              const SizedBox(height: 24),
-
-              //TODO: Implement the onOpenLinkMyRide and onOpenMaps callbacks
-              // RouteActionButtonsSection(
-              //   onOpenLinkMyRide: () {},
-              //   onOpenMaps: () {},
-              // ),
-              const SizedBox(height: 42),
-              RoutePhotosSection(photoPaths: photos),
-              const SizedBox(height: 36),
-              _buildEventsSection(),
-              const SizedBox(height: 24),
-              RouteCommunitiesSection(
-                trackId: _track!.id,
-              ),
-              const SizedBox(height: 24),
-              RouteSafetySection(
-                safetyMessage: _track!.safetyNotes,
-                helmetRequired: _track!.helmetRequired,
-                nightRidingAllowed: _track!.nightRidingAllowed,
-              ),
-              const SizedBox(height: 24),
+              // Every section below sits the same distance apart (as on the
+              // event page); sections with nothing to show are left out so
+              // they don't leave a double gap.
+              for (final section in <Widget>[
+                if (routeDetails.isNotEmpty)
+                  RouteDetailsGridSection(routeDetails: routeDetails),
+                if (facilities.isNotEmpty)
+                  RouteFacilitiesSection(facilities: facilities),
+                if (photos.isNotEmpty) RoutePhotosSection(photoPaths: photos),
+                if (_isLoadingEvents || _trackEvents.isNotEmpty)
+                  _buildEventsSection(),
+                RouteCommunitiesSection(trackId: _track!.id),
+              ]) ...[
+                const SizedBox(height: _sectionGap),
+                section,
+              ],
+              const SizedBox(height: _sectionGap),
             ],
           ),
         ),
@@ -248,45 +241,70 @@ class _RouteDetailsScreenState extends State<RouteDetailsScreen> {
   }
 
   /// "120" -> "120 m"; text that already has a unit is kept as is.
-  String _withUnit(Object? raw, String unit) {
-    final value = (raw ?? '').toString().trim();
-    if (value.isEmpty) return '—';
-    return num.tryParse(value) != null ? '$value $unit' : value;
-  }
-
   String _capitalize(Object? raw) {
     final value = (raw ?? '').toString().trim();
     if (value.isEmpty) return '—';
     return value[0].toUpperCase() + value.substring(1);
   }
 
-  /// The dashboard edits "Estimated ride time" (free text, e.g. "2-3 hours").
-  /// Older tracks only have `avgtime`, stored in minutes.
-  String _avgTimeLabel() {
-    final estimated = _track!.estimatedTime.trim();
-    if (estimated.isNotEmpty) return estimated;
-    return _withUnit(_track!.avgtime, 'min');
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
+
+  String _fmtNum(num n) =>
+      n == n.roundToDouble() ? n.toInt().toString() : n.toString();
+
+  String? _distanceLabel() {
+    final d = _track!.distance;
+    if (d == null || d <= 0) return null;
+    return '${_fmtNum(d)} ${_isArabic ? 'كم' : 'km'}';
   }
 
-  String _resolvePaceLabel() {
+  /// 0 is the dashboard default (not filled in), so it is not shown.
+  String? _elevationLabel() {
+    final raw = _track!.elevation.trim();
+    if (raw.isEmpty) return null;
+    final n = num.tryParse(raw);
+    if (n == null) return raw;
+    if (n <= 0) return null;
+    return '${_fmtNum(n)} ${_isArabic ? 'م' : 'm'}';
+  }
+
+  /// The dashboard's "Estimated ride time" is free text ("2-3 hours"); older
+  /// tracks have `avgtime` in minutes. A bare number gets a unit: small
+  /// numbers are hours ("1"), larger ones minutes ("45").
+  String? _avgTimeLabel() {
+    var raw = _track!.estimatedTime.trim();
+    var minutesOnly = false;
+    if (raw.isEmpty) {
+      raw = _track!.avgtime.trim();
+      minutesOnly = true;
+    }
+    if (raw.isEmpty) return null;
+    final n = num.tryParse(raw);
+    if (n == null) return raw;
+    if (n <= 0) return null;
+    final hours = !minutesOnly && n < 10;
+    if (_isArabic) return '${_fmtNum(n)} ${hours ? 'ساعة' : 'دقيقة'}';
+    return '${_fmtNum(n)} ${hours ? (n == 1 ? 'hr' : 'hrs') : 'min'}';
+  }
+
+  /// From the track's pace, else its difficulty; nothing when neither is set.
+  String? _resolvePaceLabel() {
     final l10n = AppLocalizations.of(context)!;
     final pace = _track!.pace.trim();
-    if (pace.isNotEmpty) {
-      return pace;
-    }
+    if (pace.isNotEmpty) return pace;
 
     final difficulty = _track!.difficulty.trim().toLowerCase();
-    if (difficulty.contains('beginner')) {
+    if (difficulty.isEmpty) return null;
+    if (difficulty.contains('easy') || difficulty.contains('beginner')) {
       return l10n.pace_beginner_casual;
     }
-    if (difficulty.contains('intermediate')) {
-      return l10n.pace_beginner_casual;
+    if (difficulty.contains('medium') || difficulty.contains('intermediate')) {
+      return l10n.intermediate;
     }
-    if (difficulty.contains('advanced') || difficulty.contains('hard')) {
+    if (difficulty.contains('hard') || difficulty.contains('advanced')) {
       return l10n.pace_fast_challenging;
     }
-
-    return l10n.pace_beginner_casual;
+    return _capitalize(difficulty);
   }
 
   Widget _buildEventsSection() {

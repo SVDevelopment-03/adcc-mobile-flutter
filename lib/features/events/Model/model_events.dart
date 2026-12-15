@@ -236,6 +236,18 @@ class Event {
   /// instead of the regular app join flow.
   bool get isInternal => additionalData?['isInternal'] == true;
 
+  /// The registered-riders count shown to riders, same as the website: for an
+  /// internal event the website registration-form sign-ups (`formParticipants`),
+  /// otherwise the app registrations (`currentParticipants`).
+  int get registeredCount {
+    if (isInternal) {
+      final raw = additionalData?['formParticipants'];
+      final form = raw is num ? raw.toInt() : int.tryParse('${raw ?? ''}');
+      if (form != null) return form;
+    }
+    return currentParticipants ?? 0;
+  }
+
   /// The internal event's tracks (`_id`, `name`, `date` YYYY-MM-DD, `time` HH:mm),
   /// sorted by date and time.
   List<EventRaceTrack> get raceTracks {

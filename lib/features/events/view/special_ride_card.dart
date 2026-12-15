@@ -1,4 +1,5 @@
 import 'package:adcc/core/utils/distance_format.dart';
+import 'package:adcc/core/utils/event_category_label.dart';
 import 'package:adcc/core/utils/responsive.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -9,6 +10,8 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
+import 'package:adcc/utils/date_utils.dart';
 
 class SpecialRideCard extends StatelessWidget {
   static const double _cardHeight = 329;
@@ -41,6 +44,9 @@ class SpecialRideCard extends StatelessWidget {
   /// Track names (one line) of an internal event.
   final String? internalTracks;
 
+  /// Admin status; Postponed / Cancelled get their own chip (as on the website).
+  final String? status;
+
   const SpecialRideCard({
     super.key,
     required this.imagePath,
@@ -58,6 +64,7 @@ class SpecialRideCard extends StatelessWidget {
     this.onShare,
     this.onTap,
     this.onOpen,
+    this.status,
     this.width = 358,
     this.badgeColor = const Color(0xFFE7E4DB),
     this.badgeTextColor = Colors.black,
@@ -78,43 +85,15 @@ class SpecialRideCard extends StatelessWidget {
     return base64Decode(base64String);
   }
 
+  /// Whole image, never cropped (blurred copy fills the rest of the card).
   Widget _buildImage() {
-    if (_isBase64Image) {
-      try {
-        return Image.memory(
-          _base64Decode(imagePath),
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-        );
-      } catch (_) {
-        return _imageFallback();
-      }
-    }
-
-    if (_isNetworkImage) {
-      return Image.network(
-        imagePath,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (_, __, ___) => _imageFallback(),
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          return Container(
-            color: Colors.grey[200],
-            child: const Center(child: CircularProgressIndicator()),
-          );
-        },
-      );
-    }
-
-    return Image.asset(
+    // Pinned to the top so the info panel at the bottom doesn't cover it.
+    return WholeImage.fromSource(
       imagePath,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (_, __, ___) => _imageFallback(),
+      fallback: _imageFallback(),
+      alignment: Alignment.topCenter,
+      // Keep the whole image above the info panel (blur fills behind it).
+      imagePadding: const EdgeInsets.only(bottom: 160),
     );
   }
 
@@ -142,19 +121,36 @@ class SpecialRideCard extends StatelessWidget {
     );
   }
 
-  Widget _chip(String text, {double? maxWidth}) {
+  String get _statusKey => (status ?? '').trim().toLowerCase();
+  bool get _isPostponed => _statusKey == 'postponed';
+  bool get _isCancelled => _statusKey == 'cancelled' || _statusKey == 'canceled';
+
+  String _statusText(AppLocalizations l) => _isCancelled
+      ? l.cancelled
+      : _isPostponed
+          ? l.postponed
+          : l.event_status_open;
+
+  List<Color>? get _statusColors => _isCancelled
+      ? const [Color(0xFFC62828), Color(0xFFC62828)]
+      : _isPostponed
+          ? const [Color(0xFFE8A317), Color(0xFFE8A317)]
+          : null;
+
+  Widget _chip(String text, {double? maxWidth, List<Color>? colors}) {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth ?? 150),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
-            colors: [
-              Color(0xFF381D8C),
-              Color(0xFF7F318C),
-            ],
+            colors: colors ??
+                const [
+                  Color(0xFF381D8C),
+                  Color(0xFF7F318C),
+                ],
           ),
           borderRadius: BorderRadius.circular(4.97),
         ),
@@ -210,7 +206,7 @@ class SpecialRideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final typeText = (eventType ?? l.event_badge_race).trim();
+    final typeText = localizedEventCategory(context, eventType ?? l.event_badge_race);
     final cityText = (city ?? location ?? l.defaultCity).trim();
     // Null when the event has no distance, so "0 km" is never shown.
     final distanceText = distanceLabelOrNull(distance);
@@ -305,7 +301,8 @@ class SpecialRideCard extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: onOpen,
-                            child: _chip(l.event_status_open, maxWidth: 66),
+                            child: _chip(_statusText(l),
+                                maxWidth: 90, colors: _statusColors),
                           ),
                           if (groupText != null && groupText.isNotEmpty) ...[
                             const SizedBox(width: 8),
@@ -340,7 +337,7 @@ class SpecialRideCard extends StatelessWidget {
                           const SizedBox(width: 12),
                           _metaItem(
                             icon: SvgPicture.asset('assets/icons-new/time.svg'),
-                            text: time ?? '5:30 AM',
+                            text: formatTime12h(time ?? '5:30 AM'),
                             flex: 4,
                           ),
                           ],

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'package:adcc/features/notifications/view/notifications_screen.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class BannerHeadder extends StatelessWidget {
   final String? imagePath; // Asset image
@@ -41,7 +42,7 @@ class BannerHeadder extends StatelessWidget {
 
     if (resolvedImagePath.isNotEmpty) {
       if (resolvedImagePath.startsWith('http')) {
-        return NetworkImage(resolvedImagePath);
+        return WholeImage.network(resolvedImagePath);
       }
       return AssetImage(resolvedImagePath);
     }

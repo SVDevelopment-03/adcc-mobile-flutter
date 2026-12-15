@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/features/routes/Models/track_model.dart';
 import 'package:adcc/features/routes/services/tracks_services.dart';
 import 'package:flutter/material.dart';
@@ -57,6 +58,7 @@ class _TracksNearYouSectionState extends State<TracksNearYouSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
+          titleFontSize: 16, // same as event page headings
           title: AppLocalizations.of(context)!.tracksNearYou,
           onViewAll: () {
             Navigator.push(
@@ -67,7 +69,7 @@ class _TracksNearYouSectionState extends State<TracksNearYouSection> {
             );
           },
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 12),
         FutureBuilder<List<TrackModel>>(
           future: _futureTracks,
           builder: (context, snapshot) {
@@ -112,7 +114,8 @@ class _TracksNearYouSectionState extends State<TracksNearYouSection> {
             }
 
             return SizedBox(
-              height: 374,
+              // 286-wide card: 186 image + text.
+              height: 286 / 1.54 + 100,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -133,7 +136,7 @@ class _TracksNearYouSectionState extends State<TracksNearYouSection> {
                     imagePath: t.image,
                     title: t.title,
                     city: t.city,
-                    distance: "${t.distance ?? 0} km",
+                    distance: AppUnits.withKm(t.distance ?? 0),
                     subtitle: subtitle,
                     difficulty: t.difficulty,
                     status: t.status,

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
 import 'dart:convert';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class RouteCommunitiesSection extends StatefulWidget {
   final String trackId;
@@ -35,100 +36,76 @@ class _RouteCommunitiesSectionState extends State<RouteCommunitiesSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.communities_using_track,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
-            ),
-          ),
-          const SizedBox(height: 12),
-          FutureBuilder<List<CommunityModel>>(
-            future: _communitiesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const SizedBox(
-                  height: 273,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              // Messages take only the room they need; the full card height
-              // is reserved only when there are communities to show.
-              if (snapshot.hasError) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: Text(
-                      AppLocalizations.of(context)!.error_loading_communities,
-                      style: const TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ),
-                );
-              }
-
-              final communities = snapshot.data ?? [];
-
-              if (communities.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: Text(
-                      AppLocalizations.of(context)!.no_communities_for_track,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                );
-              }
-
-              return SizedBox(
-                height: 273,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: communities.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    final community = communities[index];
-                    final localeCode =
-                        Localizations.localeOf(context).languageCode;
-                    final title = community.displayTitle(localeCode);
-                    final description =
-                        community.displayDescription(localeCode);
-                    final trackName = community.trackName ??
-                        AppLocalizations.of(context)!.various_tracks;
-
-                    return CommunityCard(
-                      imagePath:
-                          community.imageUrl ?? 'assets/images/no-img.jpg',
-                      title: title,
-                      subtitle: description.isNotEmpty
-                          ? description
-                          : AppLocalizations.of(context)!
-                              .cycling_community_subtitle(trackName),
-                      members: community.membersCount != null
-                          ? AppLocalizations.of(context)!.members_count(
-                              community.membersCount!.toStringAsFixed(0))
-                          : AppLocalizations.of(context)!.unknown_members,
-                      joined: community.isJoined,
-                      onTap: () {},
-                    );
-                  },
+    // Only when the track has communities: nothing at all (no heading, no
+    // "none found" message) while loading, on error or when there are none.
+    return FutureBuilder<List<CommunityModel>>(
+      future: _communitiesFuture,
+      builder: (context, snapshot) {
+        final communities = snapshot.data ?? const <CommunityModel>[];
+        if (snapshot.connectionState != ConnectionState.done ||
+            snapshot.hasError ||
+            communities.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppLocalizations.of(context)!.communities_using_track,
+                style: const TextStyle(
+                  // Same as the event page section headings.
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textDark,
                 ),
+              ),
+              const SizedBox(height: 12),
+              _buildList(communities),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildList(List<CommunityModel> communities) {
+    return Builder(
+      builder: (context) {
+        return SizedBox(
+          height: 273,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            itemCount: communities.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final community = communities[index];
+              final localeCode = Localizations.localeOf(context).languageCode;
+              final title = community.displayTitle(localeCode);
+              final description = community.displayDescription(localeCode);
+              final trackName = community.trackName ??
+                  AppLocalizations.of(context)!.various_tracks;
+
+              return CommunityCard(
+                imagePath: community.imageUrl ?? 'assets/images/no-img.jpg',
+                title: title,
+                subtitle: description.isNotEmpty
+                    ? description
+                    : AppLocalizations.of(context)!
+                        .cycling_community_subtitle(trackName),
+                members: community.membersCount != null
+                    ? AppLocalizations.of(context)!.members_count(
+                        community.membersCount!.toStringAsFixed(0))
+                    : AppLocalizations.of(context)!.unknown_members,
+                joined: community.isJoined,
+                onTap: () {},
               );
             },
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -167,8 +144,8 @@ class CommunityCard extends StatelessWidget {
               // color: const Color(0xFFFFEFD7),
               decoration: BoxDecoration(
                 image: const DecorationImage(
-                  image: CachedNetworkImageProvider(
-                      TrackImgs.trackCardBackground),
+                  image:
+                      CachedNetworkImageProvider(TrackImgs.trackCardBackground),
                   fit: BoxFit.cover,
                 ),
                 borderRadius: BorderRadius.circular(11.59),
@@ -304,8 +281,8 @@ class CommunityCard extends StatelessWidget {
 
     // If network image
     if (imagePath.startsWith("http")) {
-      return Image.network(
-        imagePath,
+      return Image(
+        image: WholeImage.network(imagePath),
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => _placeholder(),
       );

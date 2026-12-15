@@ -121,11 +121,10 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
 
   bool _isCompleted(Event event) {
     final status = (event.status ?? '').toLowerCase().trim();
+    // Cancelled/postponed stay listed until their day passes (as on the
+    // website); the card shows a Cancelled/Postponed chip.
     return status == 'completed' ||
         status == 'complete' ||
-        status == 'cancelled' ||
-        status == 'canceled' ||
-        status == 'postponed' ||
         status == 'closed';
   }
 
@@ -207,7 +206,7 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
 
   String _participantsText(Event event) {
     final l = AppLocalizations.of(context)!;
-    final participants = event.currentParticipants ?? 0;
+    final participants = event.registeredCount;
     final maxParticipants = event.maxParticipants;
     if (maxParticipants == null) {
       return '$participants ${l.riders_suffix}';
@@ -324,6 +323,7 @@ class _UpcomingEventsViewAllState extends State<UpcomingEventsViewAll> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 25),
                         child: SpecialRideCard(
+                          status: event.status,
                           imagePath: _getImagePath(event),
                           title: event.title,
                           date: event.formattedDate ??

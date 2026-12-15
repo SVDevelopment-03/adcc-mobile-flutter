@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class RideCard extends StatelessWidget {
   final String image;
@@ -31,8 +32,7 @@ class RideCard extends StatelessWidget {
         children: [
           Positioned.fill(
             child: image.startsWith('http')
-                ? Image.network(
-                    image,
+                ? Image(image: WholeImage.network(image),
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Image.asset(
                       'assets/images/family_ride.png',

@@ -3,6 +3,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/core/utils/distance_format.dart';
 import 'package:adcc/features/events/Model/model_events.dart';
+import 'package:adcc/utils/date_utils.dart';
 
 class EventQuickInfoSection extends StatelessWidget {
   static const int _pillsPerRow = 3;
@@ -16,7 +17,7 @@ class EventQuickInfoSection extends StatelessWidget {
 
   /// "current/max" when a rider limit is set, otherwise just the count.
   String _formatRegistered(Event event) {
-    final current = event.currentParticipants ?? 0;
+    final current = event.registeredCount;
     final max = event.maxParticipants ?? 0;
     return max > 0 ? '$current/$max' : '$current';
   }
@@ -40,7 +41,7 @@ class EventQuickInfoSection extends StatelessWidget {
   /// with placeholder values.
   List<_PillInfo> _buildPills(Event event, AppLocalizations l) {
     final date = event.formattedDate;
-    final time = event.eventTime?.trim() ?? '';
+    final time = formatTimeRange12h(event.eventTime, event.endTime);
     final distance = distanceLabelOrNull(event.distance);
     final maxRiders = event.maxParticipants ?? 0;
 
@@ -49,9 +50,12 @@ class EventQuickInfoSection extends StatelessWidget {
         _PillInfo(title: l.dateLabel, value: date),
       if (time.isNotEmpty) _PillInfo(title: l.timeLabel, value: time),
       if (distance != null) _PillInfo(title: l.distanceLabel, value: distance),
+      // Only when the organiser set a rider limit (0 = unlimited).
       if (maxRiders > 0)
         _PillInfo(title: l.maxRidersLabel, value: '$maxRiders'),
-      _PillInfo(title: l.registeredLabel, value: _formatRegistered(event)),
+      // Only once someone has registered.
+      if (event.registeredCount > 0)
+        _PillInfo(title: l.registeredLabel, value: _formatRegistered(event)),
       _PillInfo(
         title: l.registrationLabel,
         value: _formatRegistration(event, l),
@@ -73,7 +77,10 @@ class EventQuickInfoSection extends StatelessWidget {
     for (var start = 0; start < pills.length; start += _pillsPerRow) {
       if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
       rows.add(
-        Row(
+        // Same height for every pill in the row.
+        IntrinsicHeight(
+          child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < _pillsPerRow; i++) ...[
               if (i > 0) const SizedBox(width: 10),
@@ -84,6 +91,7 @@ class EventQuickInfoSection extends StatelessWidget {
               ),
             ],
           ],
+          ),
         ),
       );
     }
@@ -121,8 +129,9 @@ class _PillInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 96,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      // At least 64 tall; grows for a two-line value (a time range).
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -143,7 +152,8 @@ class _PillInfo extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             value,
-            maxLines: 1,
+            // Two lines so a time range (4:00 PM – 8:00 PM) fits.
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 12,

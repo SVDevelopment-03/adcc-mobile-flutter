@@ -8,6 +8,7 @@ import 'package:adcc/features/store/models/store_item_model.dart';
 import 'package:adcc/features/club_store/view/product_card.dart';
 import 'package:adcc/shared/widgets/adaptive_image.dart';
 import 'details_screen.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ClubStoreAllProductsScreen extends StatefulWidget {
   const ClubStoreAllProductsScreen({super.key});
@@ -371,8 +372,7 @@ class _ClubStoreAllProductsScreenState
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(
-                  item.image,
+                child: Image(image: WholeImage.network(item.image),
                   width: 100,
                   height: 100,
                   fit: BoxFit.cover,

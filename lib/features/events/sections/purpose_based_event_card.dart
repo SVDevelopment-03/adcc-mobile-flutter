@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class PurposeBasedEventCard extends StatelessWidget {
   final String imagePath;
@@ -36,43 +37,15 @@ class PurposeBasedEventCard extends StatelessWidget {
     return base64Decode(base64String);
   }
 
+  /// Whole image, never cropped (blurred copy fills the rest of the card).
   Widget _buildImage() {
-    if (_isBase64Image) {
-      try {
-        return Image.memory(
-          _base64Decode(imagePath),
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-        );
-      } catch (_) {
-        return _imageFallback();
-      }
-    }
-
-    if (_isNetworkImage) {
-      return Image.network(
-        imagePath,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        loadingBuilder: (context, child, progress) {
-          if (progress == null) return child;
-          return Container(
-            color: Colors.grey[200],
-            child: const Center(child: CircularProgressIndicator()),
-          );
-        },
-        errorBuilder: (_, __, ___) => _imageFallback(),
-      );
-    }
-
-    return Image.asset(
+    // Pinned to the top so the info panel at the bottom doesn't cover it.
+    return WholeImage.fromSource(
       imagePath,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (_, __, ___) => _imageFallback(),
+      fallback: _imageFallback(),
+      alignment: Alignment.topCenter,
+      // Keep the whole image above the info panel (blur fills behind it).
+      imagePadding: const EdgeInsets.only(bottom: 105),
     );
   }
 

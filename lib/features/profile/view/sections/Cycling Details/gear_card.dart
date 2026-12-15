@@ -4,6 +4,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class GearCard extends StatelessWidget {
   final String imagePath;
@@ -48,8 +49,7 @@ class GearCard extends StatelessWidget {
                   height: 216,
                   width: double.infinity,
                   child: imagePath.startsWith('http')
-                      ? Image.network(
-                          imagePath,
+                      ? Image(image: WholeImage.network(imagePath),
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => Image.asset(
                             'assets/images/no-img.jpg',

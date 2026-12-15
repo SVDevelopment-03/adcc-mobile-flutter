@@ -1,7 +1,9 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'dart:ui';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class ChallengeCard extends StatelessWidget {
   final String imagePath;
@@ -59,8 +61,7 @@ class ChallengeCard extends StatelessWidget {
               child: Stack(
                 children: [
                   imagePath.startsWith('http')
-                      ? Image.network(
-                          imagePath,
+                      ? Image(image: WholeImage.network(imagePath),
                           height: 141.45,
                           width: double.infinity,
                           fit: BoxFit.cover,
@@ -192,7 +193,7 @@ class ChallengeCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "$progress / $target $unit",
+                        "$progress / $target ${AppUnits.localize(unit)}",
                         style: const TextStyle(
                           fontFamily: "Outfit",
                           fontSize: 15.47,

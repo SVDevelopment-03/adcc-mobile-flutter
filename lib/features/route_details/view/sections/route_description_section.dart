@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:adcc/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
 
 class RouteDescriptionSection extends StatelessWidget {
   final String description;
@@ -14,30 +12,17 @@ class RouteDescriptionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.tracks_description,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              fontFamily: "Outfit",
-              color: AppColors.charcoal,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            description,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              fontFamily: "Outfit",
-              color: AppColors.textDark,
-              height: 1.25,
-            ),
-          ),
-        ],
+      // No heading; same text style as the event page description.
+      child: Text(
+        description,
+        style: const TextStyle(
+          fontFamily: 'Outfit',
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          height: 1.35,
+          letterSpacing: 0,
+          color: Color(0XFF1A1C20),
+        ),
       ),
     );
   }

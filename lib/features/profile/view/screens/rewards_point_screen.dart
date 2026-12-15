@@ -14,6 +14,23 @@ import 'package:flutter/material.dart';
 class RewardsPointsScreen extends StatelessWidget {
   const RewardsPointsScreen({super.key});
 
+  /// Tier names come from the API in English ("Bronze"); show Arabic in
+  /// the Arabic app, and capitalise the English name otherwise.
+  static String _localizedTier(BuildContext context, String tier) {
+    final key = tier.trim().toLowerCase();
+    if (Localizations.localeOf(context).languageCode == 'ar') {
+      const ar = {
+        'bronze': 'برونزي',
+        'silver': 'فضي',
+        'gold': 'ذهبي',
+        'platinum': 'بلاتيني',
+        'diamond': 'ماسي',
+      };
+      return ar[key] ?? tier;
+    }
+    return key.isEmpty ? tier : key[0].toUpperCase() + key.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -71,7 +88,7 @@ class RewardsPointsScreen extends StatelessWidget {
                           progressValue: snapshot.connectionState ==
                                   ConnectionState.waiting
                               ? '...'
-                              : tier,
+                              : _localizedTier(context, tier),
                         );
                       },
                     ),

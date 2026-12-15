@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/core/theme/app_colors.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class EventRewardSection extends StatelessWidget {
   final List<EventRewardItem> rewards;
@@ -111,8 +112,7 @@ class _RewardItemCard extends StatelessWidget {
     }
 
     if (trimmedValue.startsWith('http')) {
-      return Image.network(
-        trimmedValue,
+      return Image(image: WholeImage.network(trimmedValue),
         width: 30,
         height: 30,
         fit: BoxFit.contain,

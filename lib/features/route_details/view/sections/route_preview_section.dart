@@ -45,7 +45,8 @@ class _RoutePreviewSectionState extends State<RoutePreviewSection> {
           Text(
             AppLocalizations.of(context)!.route_preview,
             style: const TextStyle(
-              fontSize: 20,
+              // Same as the event page section headings.
+              fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.textDark,
             ),

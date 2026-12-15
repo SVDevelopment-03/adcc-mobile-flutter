@@ -18,11 +18,16 @@ class ProfileHeader extends StatefulWidget {
   final VoidCallback? onNotificationTap;
   final Future<WeatherSnapshot?>? weatherFuture;
 
+  /// Guest mode: never show a profile photo (the guest session's profile
+  /// isn't the visitor's own).
+  final bool isGuest;
+
   const ProfileHeader({
     super.key,
     required this.name,
     this.onNotificationTap,
     this.weatherFuture,
+    this.isGuest = false,
   });
 
   @override
@@ -116,6 +121,8 @@ class _ProfileHeaderState extends State<ProfileHeader>
     }
   }
 
+  /// The user's own photo, else the animated default picture. A guest always
+  /// gets the default: the guest session's profile photo isn't theirs.
   Widget _buildAvatar() {
     const fallback = Image(
       image: AssetImage('assets/icons/profile-img.gif'),
@@ -123,22 +130,25 @@ class _ProfileHeaderState extends State<ProfileHeader>
       height: 45,
       fit: BoxFit.cover,
     );
-    final imageUrl = _profileImageUrl?.trim() ?? '';
+    final imageUrl = widget.isGuest ? '' : (_profileImageUrl?.trim() ?? '');
 
-    return GestureDetector(
-      onTap: _navigateToProfile,
-      behavior: HitTestBehavior.opaque,
-      child: ClipOval(
-        child: imageUrl.isEmpty
-            ? fallback
-            : AdaptiveImage(
-                key: ValueKey(imageUrl),
-                imagePath: imageUrl,
-                width: 45,
-                height: 45,
-                fit: BoxFit.cover,
-                errorWidget: fallback,
-              ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: GestureDetector(
+        onTap: _navigateToProfile,
+        behavior: HitTestBehavior.opaque,
+        child: ClipOval(
+          child: imageUrl.isEmpty
+              ? fallback
+              : AdaptiveImage(
+                  key: ValueKey(imageUrl),
+                  imagePath: imageUrl,
+                  width: 45,
+                  height: 45,
+                  fit: BoxFit.cover,
+                  errorWidget: fallback,
+                ),
+        ),
       ),
     );
   }
@@ -194,7 +204,6 @@ class _ProfileHeaderState extends State<ProfileHeader>
         child: Row(
           children: [
             _buildAvatar(),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

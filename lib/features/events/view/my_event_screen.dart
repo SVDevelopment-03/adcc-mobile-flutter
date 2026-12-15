@@ -9,6 +9,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:adcc/utils/date_utils.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class MYEVENET extends StatefulWidget {
   const MYEVENET({super.key});
@@ -171,7 +172,7 @@ class _MYEVENETState extends State<MYEVENET> {
     }
 
     if (raw.startsWith('http')) {
-      return NetworkImage(raw);
+      return WholeImage.network(raw);
     }
 
     try {
@@ -530,10 +531,7 @@ class _EventCard extends StatelessWidget {
                   width: 104,
                   height: 104,
                   color: const Color(0xFFF2F2F2),
-                  child: Image(
-                    image: data.imageProvider,
-                    fit: BoxFit.cover,
-                  ),
+                  child: WholeImage(image: data.imageProvider),
                 ),
               ),
               const SizedBox(width: 14),

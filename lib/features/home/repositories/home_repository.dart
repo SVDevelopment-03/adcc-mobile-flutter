@@ -94,13 +94,74 @@ class HomeRepository {
     }
   }
 
+  /// Postponed and cancelled events that haven't reached their date yet. Like
+  /// the website, they stay listed by date (with a "Postponed" / "Cancelled"
+  /// stamp) until their day passes.
+  Future<List<HomeEventModel>> _fetchUpcomingPostponed() async {
+    try {
+      final lists = await Future.wait([
+        for (final status in const ['Postponed', 'Cancelled'])
+          _fetchEventsWithFilter({'status': status, 'limit': 20, 'page': 1})
+              .catchError((_) => const <HomeEventModel>[]),
+      ]);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      return lists.expand((l) => l).where((e) {
+        final date = DateTime.tryParse(e.date)?.toLocal();
+        return date != null &&
+            !DateTime(date.year, date.month, date.day).isBefore(today);
+      }).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Upcoming events plus postponed ones, soonest first.
+  List<HomeEventModel> _mergeByDate(
+    List<HomeEventModel> upcoming,
+    List<HomeEventModel> postponed,
+  ) {
+    final seen = <String>{};
+    final merged = [...upcoming, ...postponed]
+        .where((e) => e.id.isEmpty || seen.add(e.id))
+        .toList();
+    merged.sort((a, b) {
+      final da = DateTime.tryParse(a.date);
+      final db = DateTime.tryParse(b.date);
+      if (da == null && db == null) return 0;
+      if (da == null) return 1;
+      if (db == null) return -1;
+      return da.compareTo(db);
+    });
+    return merged.take(10).toList();
+  }
+
   Future<List<HomeEventModel>> _fetchEvents() async {
     try {
-      final homeEvents = await _fetchEventsWithFilter(
-        {'limit': 10, 'page': 1},
-        endpoint: ApiEndpoints.homeEvents,
-      );
-      if (homeEvents.isNotEmpty) return homeEvents;
+      final results = await Future.wait([
+        _fetchEventsWithFilter(
+          {'limit': 10, 'page': 1},
+          endpoint: ApiEndpoints.homeEvents,
+        ),
+        _fetchUpcomingPostponed(),
+      ]);
+      final homeEvents = results[0];
+      final postponed = results[1];
+      if (homeEvents.isNotEmpty || postponed.isNotEmpty) {
+        // With no upcoming events the home endpoint falls back to past ones;
+        // only merge postponed events into a real upcoming list.
+        final hasUpcoming = homeEvents.any((e) {
+          final d = DateTime.tryParse(e.date)?.toLocal();
+          final now = DateTime.now();
+          return d != null &&
+              !DateTime(d.year, d.month, d.day)
+                  .isBefore(DateTime(now.year, now.month, now.day));
+        });
+        if (hasUpcoming || homeEvents.isEmpty) {
+          return _mergeByDate(homeEvents, postponed);
+        }
+        return homeEvents;
+      }
     } catch (_) {
       // Continue to legacy fallback if the new home endpoint is unavailable.
     }

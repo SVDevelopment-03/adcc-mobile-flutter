@@ -2,6 +2,7 @@ import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class StoreProductGrid extends StatelessWidget {
   final List<Map<String, dynamic>> products;
@@ -65,8 +66,7 @@ class _StoreProductCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: (product['image'] as String).startsWith('http')
-                      ? Image.network(
-                          product['image'],
+                      ? Image(image: WholeImage.network(product['image']),
                           height: 150,
                           width: double.infinity,
                           fit: BoxFit.cover,

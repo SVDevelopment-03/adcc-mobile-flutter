@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/features/profile/repositories/profile_repository.dart';
@@ -137,10 +138,10 @@ class _CyclingDetailsScreenState extends State<CyclingDetailsScreen> {
     final riderLevel = (_profileStats['riderLevel'] ?? '').toString().trim();
     final totalDistance = _profileStats['totalDistance'] == null
         ? ''
-        : '${_profileStats['totalDistance']} km';
+        : AppUnits.withKm(_profileStats['totalDistance']);
     final totalRides = _profileStats['totalRides'] == null
         ? ''
-        : '${_profileStats['totalRides']} Days';
+        : AppUnits.days(_profileStats['totalRides']);
     final badgesEarned = '$_earnedBadges';
     final visibleRides = _completedRides.where((ride) {
       final title = (ride['title'] ?? '').toString().trim();
@@ -263,7 +264,8 @@ class _CyclingDetailsScreenState extends State<CyclingDetailsScreen> {
                         children: [
                           RideTile(
                             title: ride['title'] ?? l10n.ride,
-                            distance: ride['distance'] ?? '0 km',
+                            distance: AppUnits.localize(
+                                (ride['distance'] ?? AppUnits.withKm(0)).toString()),
                             riders: ride['participants'] ?? '0 riders',
                             date: _formatDate(ride['date'] ?? ''),
                             imagePath:

@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:adcc/l10n/app_localizations.dart';
 import 'package:adcc/core/services/lookup_service.dart';
 import 'package:adcc/core/constants/api_endpoints.dart';
 import 'package:adcc/core/services/language_storage_service.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class TrackNearAllPage extends StatefulWidget {
   const TrackNearAllPage({super.key});
@@ -183,7 +185,7 @@ class _TrackNearAllPageState extends State<TrackNearAllPage> {
                         imagePath: t.image,
                         title: t.title,
                         city: t.city,
-                        distance: "${t.distance ?? 0} km",
+                        distance: AppUnits.withKm(t.distance ?? 0),
                         subtitle: subtitle,
                         difficulty: t.difficulty,
                         status: t.status,
@@ -388,8 +390,7 @@ class NearbyCityStrip extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(7.36),
                       child: imageUrl != null
-                          ? Image.network(
-                              imageUrl,
+                          ? Image(image: WholeImage.network(imageUrl),
                               width: 80,
                               height: 75,
                               fit: BoxFit.cover,

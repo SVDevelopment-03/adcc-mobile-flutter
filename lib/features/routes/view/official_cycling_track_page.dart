@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/l10n/app_localizations.dart';
@@ -281,7 +282,7 @@ class _OfficialCyclingTracksPageState extends State<OfficialCyclingTracksPage> {
                               : 'assets/images/no-img.jpg',
                           title: t.title,
                           city: t.city,
-                          distance: "${t.distance ?? 0} km",
+                          distance: AppUnits.withKm(t.distance ?? 0),
                           subtitle:
                                 (t.description.trim().isNotEmpty)
                                   ? t.description

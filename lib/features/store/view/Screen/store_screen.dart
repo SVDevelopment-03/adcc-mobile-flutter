@@ -12,6 +12,7 @@ import 'package:intl/intl.dart'; // Import for DateFormat
 import '../../../../core/theme/app_colors.dart';
 import 'store_details_screen.dart';
 import '../sell_product_screen.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class StoreScreen extends StatefulWidget {
   const StoreScreen({super.key});
@@ -714,8 +715,7 @@ class _FigmaStoreProductCard extends StatelessWidget {
 
   Widget _buildProductImage(String image) {
     if (image.startsWith('http')) {
-      return Image.network(
-        image,
+      return Image(image: WholeImage.network(image),
         width: 290,
         height: 351,
         fit: BoxFit.cover,

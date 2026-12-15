@@ -11,6 +11,7 @@ import 'package:adcc/core/utils/share_helper.dart';
 import 'package:adcc/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:adcc/utils/date_utils.dart';
+import 'package:adcc/core/widgets/whole_image.dart';
 
 class MyJoinedEventsSection extends StatefulWidget {
   final VoidCallback? onViewAll;
@@ -75,7 +76,7 @@ class _MyJoinedEventsSectionState extends State<MyJoinedEventsSection> {
     }
 
     if (raw.startsWith('http')) {
-      return NetworkImage(raw);
+      return WholeImage.network(raw);
     }
 
     try {
@@ -310,9 +311,8 @@ class _EventCard extends StatelessWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: Image(
+                  child: WholeImage(
                     image: imageProvider,
-                    fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: const Color.fromARGB(255, 201, 224, 255),
                     ),

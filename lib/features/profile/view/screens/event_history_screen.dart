@@ -1,3 +1,4 @@
+import 'package:adcc/core/utils/app_units.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/features/profile/models/profile_history_models.dart';
 import 'package:adcc/features/profile/models/profile_model.dart';
@@ -43,7 +44,7 @@ class _EventHistoryScreenState extends State<EventHistoryScreen> {
       0,
       (sum, event) => sum + _toKmValue(event.distance),
     );
-    return '${total.toStringAsFixed(total % 1 == 0 ? 0 : 1)} km';
+    return AppUnits.withKm(total.toStringAsFixed(total % 1 == 0 ? 0 : 1));
   }
 
   int _badgesEarnedCount() {

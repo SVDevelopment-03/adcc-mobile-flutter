@@ -1,9 +1,7 @@
-import 'package:adcc/core/constants/cosmatic_imgs.dart';
 import 'package:adcc/core/theme/app_colors.dart';
 import 'package:adcc/features/home/models/home_models.dart';
 import 'package:adcc/features/route_details/view/route_details_screen.dart';
 import 'package:adcc/shared/widgets/adaptive_image.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -45,7 +43,7 @@ class NearbyTracksSection extends StatelessWidget {
 
         /// TRACK LIST
         SizedBox(
-          height: 323,
+          height: NearbyTrackCard.cardHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -66,6 +64,17 @@ class NearbyTrackCard extends StatelessWidget {
 
   const NearbyTrackCard({super.key, required this.track});
 
+  static const double cardWidth = 286;
+
+  /// Same shape as the track maps (2180x1416), so the whole map shows.
+  static const double imageHeight = cardWidth / 1.54;
+  static const double cardHeight = imageHeight + 78;
+
+  static String _cap(String s) {
+    final t = s.trim();
+    return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -82,68 +91,62 @@ class NearbyTrackCard extends StatelessWidget {
             );
           }
         },
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: 286,
-          height: 303,
+          width: cardWidth,
           decoration: BoxDecoration(
-            image: const DecorationImage(
-              image: CachedNetworkImageProvider(
-                HomeImgs.homeNeatbyTracksBackground,
-              ),
-              fit: BoxFit.cover,
-              colorFilter: ColorFilter.mode(
-                Color.fromARGB(255, 255, 255, 255), // 40% opacity
-                BlendMode.dstOver,
-              ),
-              // alignment: Alignment(0, -0.9), // Move image down
-            ),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Column(
-            children: [
-          /// IMAGE AREA
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(10),
-                ),
-                child: AdaptiveImage(
-                  imagePath: track.image,
-                  width: 286,
-                  height: 229,
-                  fit: BoxFit.cover,
-                ),
-              ),
-
-              /// LEVEL BADGE
-              Positioned.directional(
-                textDirection: Directionality.of(context),
-                start: 15,
-                top: 14,
-                child: _Badge(
-                  text: track.level,
-                  width: 143,
-                ),
-              ),
-
-              /// STATUS BADGE
-              Positioned.directional(
-                textDirection: Directionality.of(context),
-                end: 15,
-                top: 14,
-                child: _Badge(
-                  text: track.status,
-                  width: 67,
-                ),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// IMAGE: whole track map, no crop, no blur.
+              SizedBox(
+                width: cardWidth,
+                height: imageHeight,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Container(
+                        color: const Color(0xFF34473A),
+                        child: AdaptiveImage(
+                          imagePath: track.image,
+                          width: cardWidth,
+                          height: imageHeight,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    if (track.level.trim().isNotEmpty)
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
+                        start: 10,
+                        top: 10,
+                        child: _Badge(text: _cap(track.level)),
+                      ),
+                    if (track.status.trim().isNotEmpty)
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
+                        end: 10,
+                        top: 10,
+                        child: _Badge(text: _cap(track.status)),
+                      ),
+                  ],
+                ),
+              ),
 
-              /// INFO SECTION
+              /// INFO
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -156,53 +159,38 @@ class NearbyTrackCard extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         height: 1.25,
-                        letterSpacing: 0,
                         color: AppColors.textDark,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        /// LOCATION ICON
-                        SvgPicture.asset(
-                          "assets/icons-new/location.svg",
-                          width: 16,
-                          height: 16,
-                        ),
-
-                        const SizedBox(width: 6),
-
-                        Text(
-                          track.location,
-                          style: TextStyle(
-                            fontFamily: 'Outfit',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            height: 1.0, // 100% line height
-                            letterSpacing: 0,
-                            color: AppColors.textDark.withValues(alpha: 0.8),
+                        SvgPicture.asset("assets/icons-new/location.svg",
+                            width: 14, height: 14),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            track.location,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'Outfit',
+                              fontSize: 13,
+                              height: 1.2,
+                              color: AppColors.textDark.withValues(alpha: 0.8),
+                            ),
                           ),
                         ),
-
-                        const Spacer(),
-
-                        /// DISTANCE ICON
-                        SvgPicture.asset(
-                          "assets/icons-new/km.svg",
-                          width: 16,
-                          height: 16,
-                        ),
-
-                        const SizedBox(width: 6),
-
+                        const SizedBox(width: 14),
+                        SvgPicture.asset("assets/icons-new/km.svg",
+                            width: 14, height: 14),
+                        const SizedBox(width: 5),
                         Text(
                           track.distance,
                           style: const TextStyle(
                             fontFamily: 'Outfit',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            height: 1.4,
-                            letterSpacing: 0,
+                            fontSize: 13,
+                            height: 1.2,
                             color: AppColors.textDark,
                           ),
                         ),
@@ -221,39 +209,25 @@ class NearbyTrackCard extends StatelessWidget {
 
 class _Badge extends StatelessWidget {
   final String text;
-  final double width;
 
-  const _Badge({
-    required this.text,
-    required this.width,
-  });
+  const _Badge({required this.text});
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
       child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: 10,
-          sigmaY: 10,
-        ),
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          width: width,
-          height: 26,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0x26000000), // #000000 - 15%
-            borderRadius: BorderRadius.circular(100),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          color: const Color(0x59000000),
           child: Text(
             text,
-            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'Outfit',
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
-              height: 1,
-              letterSpacing: 0,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              height: 1.2,
               color: Colors.white,
             ),
           ),
